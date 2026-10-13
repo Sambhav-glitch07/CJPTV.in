@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,8 +11,8 @@
     <link rel="icon" href="assets/logo.png">
 
     <link rel="stylesheet" href="style.css">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7846516978179432"
-     crossorigin="anonymous"></script>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7846516978179432"
+         crossorigin="anonymous"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
@@ -241,6 +242,72 @@
 
 
     <!-- =====================================================
+         NEW AD AREA
+         Below navigation, above main AI content
+    ====================================================== -->
+
+    <section
+        id="topAdArea"
+        aria-label="Advertisement"
+        style="
+            width: calc(100% - 24px);
+            max-width: 728px;
+            box-sizing: border-box;
+            margin: 14px auto 20px;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid rgba(255, 110, 45, 0.22);
+            border-radius: 12px;
+            background: rgba(20, 15, 13, 0.65);
+        "
+    >
+
+        <span
+            style="
+                display: block;
+                margin-bottom: 8px;
+                color: #999;
+                font-family: Inter, sans-serif;
+                font-size: 10px;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+            "
+        >
+            Advertisement
+        </span>
+
+        <!--
+            PLACEHOLDER ONLY.
+
+            After AdSense approves your site:
+            1. Create a Display ad unit in AdSense.
+            2. Copy the actual ad-unit code.
+            3. Replace the placeholder below with that code.
+
+            Do not place a fake ad or click your own ads.
+        -->
+
+        <div
+            id="adPlaceholder"
+            style="
+                width: 100%;
+                min-height: 90px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
+                color: #777;
+                font-family: Inter, sans-serif;
+                font-size: 12px;
+            "
+        >
+            Ad space
+        </div>
+
+    </section>
+
+
+    <!-- =====================================================
          MAIN
     ====================================================== -->
 
@@ -285,6 +352,7 @@
                     <span>🔥</span>
                     Latest tech news
                 </Button>
+
                 <button
                     onclick="document.getElementById('userInput').value='Explain something interesting to me'; document.getElementById('sendBtn').click();"
                 >
@@ -318,17 +386,32 @@
          INPUT
     ====================================================== -->
 
-        <!-- =====================================================
-         INPUT
-    ====================================================== -->
-
     <div class="input-area">
 
-        <!-- Image Preview Thumbnail (shown when image is selected) -->
-        <div id="imagePreviewContainer" class="image-preview-container" style="display: none;">
+        <!-- Image Preview Thumbnail -->
+
+        <div
+            id="imagePreviewContainer"
+            class="image-preview-container"
+            style="display: none;"
+        >
             <div class="preview-wrapper">
-                <img id="imagePreview" src="" alt="Selected Image">
-                <button id="removeImageBtn" class="remove-image-btn" type="button" aria-label="Remove image">×</button>
+
+                <img
+                    id="imagePreview"
+                    src=""
+                    alt="Selected Image"
+                >
+
+                <button
+                    id="removeImageBtn"
+                    class="remove-image-btn"
+                    type="button"
+                    aria-label="Remove image"
+                >
+                    ×
+                </button>
+
             </div>
         </div>
 
@@ -337,10 +420,22 @@
             <div class="input-fire"></div>
 
             <!-- Hidden File Input -->
-            <input type="file" id="imageInput" accept="image/*" style="display: none;">
 
-            <!-- Plus Icon Button for Attachment -->
-            <button id="attachBtn" class="attach-btn" type="button" title="Attach image">
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                style="display: none;"
+            >
+
+            <!-- Attachment Button -->
+
+            <button
+                id="attachBtn"
+                class="attach-btn"
+                type="button"
+                title="Attach image"
+            >
                 <span>+</span>
             </button>
 
