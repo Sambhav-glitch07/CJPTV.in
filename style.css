@@ -2631,3 +2631,130 @@ body::after {
     animation: none !important;
   }
 } 
+
+/* =========================================
+   CJPTV AI — PREMIUM AD AREA
+   Orange fire-glass theme
+========================================= */
+
+#topAdArea {
+    position: relative;
+    isolation: isolate;
+    width: calc(100% - 32px);
+    max-width: 728px;
+    margin: 18px auto 26px;
+    padding: 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(255, 95, 30, 0.10),
+            transparent 70%
+        ),
+        rgba(12, 10, 10, 0.88);
+
+    border: 1px solid rgba(255, 105, 45, 0.28);
+    border-radius: 16px;
+
+    box-shadow:
+        0 0 18px rgba(255, 75, 15, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+/* Soft orange top highlight */
+
+#topAdArea::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 15%;
+    right: 15%;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 125, 60, 0.8),
+        transparent
+    );
+
+    pointer-events: none;
+}
+
+/* Clear advertisement label */
+
+#topAdArea .ad-label {
+    position: relative;
+    display: block;
+    margin: 0 0 10px;
+
+    color: #c4aaa0;
+    font-family: Inter, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    line-height: 1.5;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+/* Responsive ad slot */
+
+#topAdArea .ad-slot {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    min-height: 90px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px dashed rgba(255, 130, 75, 0.18);
+    border-radius: 10px;
+
+    color: #8d7770;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    text-align: center;
+
+    overflow: visible;
+}
+
+/* Responsive spacing */
+
+@media (min-width: 768px) {
+    #topAdArea {
+        margin-top: 22px;
+        margin-bottom: 30px;
+        padding: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    #topAdArea {
+        width: calc(100% - 24px);
+        margin: 12px auto 20px;
+        padding: 10px;
+        border-radius: 13px;
+    }
+
+    #topAdArea .ad-slot {
+        min-height: 90px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    #topAdArea {
+        transition: none;
+    }
+}
