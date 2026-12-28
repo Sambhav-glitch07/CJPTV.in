@@ -68,7 +68,7 @@ function open_(n){
   const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
   $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt=""></p>`:""}<p>${esc(n.description)}</p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
   $("story").hidden=false;$("story").scrollTop=0;document.body.style.overflow="hidden";document.title=n.title;
-  const url=`${API}/share?${key}`;
+  const url=`https://cjptv.in/share?${key}`;
   $("back").onclick=close_;
   if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url),"_blank");
     $("share").onclick=()=>navigator.share?navigator.share({title:n.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>$("share").textContent=T("Link copied","लिंक कॉपी हुआ"))}
