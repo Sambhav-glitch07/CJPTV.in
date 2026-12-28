@@ -247,4 +247,5 @@ try{
     el.href=a.link;el.querySelector("small").textContent="Sponsored · "+a.name;el.querySelector("img").src=a.image;el.querySelector("img").alt=a.name;el.hidden=false}
 }catch(e){console.warn(e)}
 </script>
+<script>if(location.hash==="#search"){history.replaceState(null,"",location.pathname);document.getElementById("dfind").click()}</script>
 </body></html>
