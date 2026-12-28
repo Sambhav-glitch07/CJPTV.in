@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/share", "destination": "https://cjptv-backendv3.vercel.app/api/share" }
+    { "source": "/share", "destination": "https://cjptv-backendv3.vercel.app/api/share" },
+    { "source": "/news-sitemap.xml", "destination": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1" }
   ]
 }
