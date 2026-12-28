@@ -1,582 +1,73 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta name="google-site-verification" content="8F2N0-1syD3l971mkXOhIGPr2U5BwfkXRc3STv7K0_8" />
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>CJPTV AI</title>
-
-    <link rel="icon" href="assets/logo.png">
-
-    <link rel="stylesheet" href="style.css">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7846516978179432"
-         crossorigin="anonymous"></script>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-</head>
-
-<body>
-
-    <!-- =====================================================
-         BACKGROUND
-    ====================================================== -->
-
-    <canvas id="particleCanvas"></canvas>
-
-    <div class="fire-bg"></div>
-    <div class="fire-glow fire-glow-1"></div>
-    <div class="fire-glow fire-glow-2"></div>
-    <div class="fire-glow fire-glow-3"></div>
-
-
-    <!-- =====================================================
-         SIDEBAR
-    ====================================================== -->
-
-    <aside id="sidebar" class="sidebar">
-
-        <div class="sidebar-inner">
-
-            <!-- Account -->
-
-            <div class="account-box">
-
-                <img
-                    id="userAvatar"
-                    class="account-avatar"
-                    src="https://ui-avatars.com/api/?name=Guest&background=f8501c&color=fff"
-                    alt="User"
-                    referrerpolicy="no-referrer"
-                >
-
-                <div class="account-info">
-                    <span id="userName">Guest</span>
-                    <small id="userStatus">Not signed in</small>
-                </div>
-
-                <button
-                    id="sidebarLoginBtn"
-                    class="sidebar-login-btn"
-                >
-                    Login
-                </button>
-
-            </div>
-
-
-            <!-- About -->
-
-            <button
-                id="aboutBtn"
-                class="about-btn"
-            >
-                <span>ⓘ</span>
-                <span>About CJPTV</span>
-            </button>
-
-
-            <!-- New Chat -->
-
-            <button
-                id="newChatBtn"
-                class="new-chat-btn"
-            >
-                <span class="new-chat-plus">+</span>
-                <span>New Chat</span>
-            </button>
-
-
-            <!-- History -->
-
-            <div class="sidebar-header">
-
-                <h2>Chat History</h2>
-
-                <button
-                    id="closeSidebar"
-                    class="close-sidebar"
-                >
-                    ×
-                </button>
-
-            </div>
-
-            <div id="historyList" class="history-list"></div>
-
-
-            <!-- Social -->
-
-            <div class="sidebar-bottom">
-
-                <a
-                    href="https://instagram.com/realcjptv.in"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="instagram-link"
-                >
-                    <span class="instagram-icon">◎</span>
-                    <span>Follow us on Instagram</span>
-                </a>
-
-                <div class="sidebar-version">
-                    CJPTV AI • Fire Edition
-                </div>
-
-            </div>
-
-        </div>
-
-    </aside>
-
-
-    <!-- =====================================================
-         LOGIN MODAL
-    ====================================================== -->
-
-    <div id="nameModal" class="modal">
-
-        <div class="modal-overlay"></div>
-
-        <div class="modal-box">
-
-            <div class="modal-fire-ring">
-                <div class="modal-logo">
-                    ✨
-                </div>
-            </div>
-
-            <div class="modal-badge">
-                CJPTV AI
-            </div>
-
-            <h2>Welcome to CJPTV AI</h2>
-
-            <p>
-                Your AI assistant for technology,
-                information and digital innovation.
-            </p>
-
-            <button
-                id="googleLoginBtn"
-                class="google-login-btn"
-            >
-                <span class="google-icon">G</span>
-                <span>Continue with Google</span>
-            </button>
-
-            <div class="login-divider">
-                <span></span>
-                <b>OR</b>
-                <span></span>
-            </div>
-
-            <button
-                id="guestBtn"
-                class="guest-btn"
-            >
-                Continue as Guest
-            </button>
-
-            <small class="modal-note">
-                By continuing, you agree to use CJPTV AI responsibly.
-            </small>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         TOP BAR
-    ====================================================== -->
-
-    <header class="topbar">
-
-        <div class="top-left">
-
-            <button
-                id="menuBtn"
-                class="icon-btn"
-                aria-label="Open menu"
-            >
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-
-            <a
-                href="index.html"
-                class="app-logo"
-            >
-                <img
-                    src="assets/logo.png"
-                    alt="CJPTV"
-                >
-            </a>
-
-        </div>
-
-
-        <!-- Live News -->
-
-        <div class="news-ticker">
-
-            <div class="ticker-label">
-                <span class="live-dot"></span>
-                LIVE
-            </div>
-
-            <div class="ticker-content">
-                <div id="tickerText">
-                    Loading latest headlines...
-                </div>
-            </div>
-
-        </div>
-
-    </header>
-
-
-    <!-- =====================================================
-         NEW AD AREA
-         Below navigation, above main AI content
-    ====================================================== -->
-
-    <section
-        id="topAdArea"
-        aria-label="Advertisement"
-        style="
-            width: calc(100% - 24px);
-            max-width: 728px;
-            box-sizing: border-box;
-            margin: 14px auto 20px;
-            padding: 10px;
-            text-align: center;
-            border: 1px solid rgba(255, 110, 45, 0.22);
-            border-radius: 12px;
-            background: rgba(20, 15, 13, 0.65);
-        "
-    >
-
-        <span
-            style="
-                display: block;
-                margin-bottom: 8px;
-                color: #999;
-                font-family: Inter, sans-serif;
-                font-size: 10px;
-                letter-spacing: 1.5px;
-                text-transform: uppercase;
-            "
-        >
-            Advertisement
-        </span>
-
-        <!--
-            PLACEHOLDER ONLY.
-
-            After AdSense approves your site:
-            1. Create a Display ad unit in AdSense.
-            2. Copy the actual ad-unit code.
-            3. Replace the placeholder below with that code.
-
-            Do not place a fake ad or click your own ads.
-        -->
-
-        <div
-            id="adPlaceholder"
-            style="
-                width: 100%;
-                min-height: 90px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                box-sizing: border-box;
-                color: #777;
-                font-family: Inter, sans-serif;
-                font-size: 12px;
-            "
-        >
-            Ad space
-        </div>
-
-    </section>
-
-
-    <!-- =====================================================
-         MAIN
-    ====================================================== -->
-
-    <main class="main-content">
-
-        <!-- Hero -->
-
-        <section
-            id="hero"
-            class="hero"
-        >
-
-            <div class="hero-fire-ring">
-
-                <div class="hero-logo">
-                    <img
-                        src="assets/logo.png"
-                        alt="CJPTV"
-                    >
-                </div>
-
-            </div>
-
-            <div class="hero-badge">
-                <span></span>
-                CJPTV AI
-            </div>
-
-            <h1 id="heroText">
-                What's next?
-            </h1>
-
-            <p class="hero-subtitle">
-                Ask anything. Get intelligent answers.
-            </p>
-
-            <div class="hero-suggestions">
-
-                <Button
-                    onclick="document.getElementById('userInput').value='What is the latest technology news?'; document.getElementById('sendBtn').click();"
-                >
-                    <span>🔥</span>
-                    Latest tech news
-                </Button>
-
-                <button
-                    onclick="document.getElementById('userInput').value='Explain something interesting to me'; document.getElementById('sendBtn').click();"
-                >
-                    <span>💡</span>
-                    Surprise me
-                </button>
-
-            </div>
-
-        </section>
-
-
-        <!-- Chat -->
-
-        <section
-            id="chat"
-            class="chat"
-        ></section>
-
-    </main>
-
-
-    <!-- =====================================================
-         BOTTOM FIRE GLOW
-    ====================================================== -->
-
-    <div class="bottom-glow"></div>
-
-
-    <!-- =====================================================
-         INPUT
-    ====================================================== -->
-
-    <div class="input-area">
-
-        <!-- Image Preview Thumbnail -->
-
-        <div
-            id="imagePreviewContainer"
-            class="image-preview-container"
-            style="display: none;"
-        >
-            <div class="preview-wrapper">
-
-                <img
-                    id="imagePreview"
-                    src=""
-                    alt="Selected Image"
-                >
-
-                <button
-                    id="removeImageBtn"
-                    class="remove-image-btn"
-                    type="button"
-                    aria-label="Remove image"
-                >
-                    ×
-                </button>
-
-            </div>
-        </div>
-
-        <div class="input-bar">
-
-            <div class="input-fire"></div>
-
-            <!-- Hidden File Input -->
-
-            <input
-                type="file"
-                id="imageInput"
-                accept="image/*"
-                style="display: none;"
-            >
-
-            <!-- Attachment Button -->
-
-            <button
-                id="attachBtn"
-                class="attach-btn"
-                type="button"
-                title="Attach image"
-            >
-                <span>+</span>
-            </button>
-
-            <input
-                id="userInput"
-                type="text"
-                placeholder="Ask CJPTV anything..."
-                autocomplete="off"
-                spellcheck="true"
-            >
-
-            <button
-                id="sendBtn"
-                class="send-btn"
-                aria-label="Send"
-            >
-                <span>➤</span>
-            </button>
-
-        </div>
-
-        <div class="input-disclaimer">
-            CJPTV AI can make mistakes. Check important information.
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         IMAGE VIEWER
-    ====================================================== -->
-
-    <div
-        id="imageViewer"
-        class="image-viewer"
-    >
-
-        <button
-            id="closeImage"
-            class="viewer-close"
-        >
-            ×
-        </button>
-
-        <button
-            id="downloadImage"
-            class="viewer-download"
-        >
-            ↓
-        </button>
-
-        <img
-            id="viewerImg"
-            src=""
-            alt="Generated image"
-        >
-
-    </div>
-
-
-    <!-- =====================================================
-         ABOUT
-    ====================================================== -->
-
-    <div
-        id="aboutModal"
-        class="about-modal"
-    >
-
-        <div class="about-overlay"></div>
-
-        <div class="about-box">
-
-            <button
-                id="closeAbout"
-                class="about-close"
-            >
-                ×
-            </button>
-
-            <div class="about-logo-wrap">
-
-                <img
-                    src="assets/logo.png"
-                    alt="CJPTV Logo"
-                    class="about-logo"
-                >
-
-            </div>
-
-            <div class="about-label">
-                CJPTV
-            </div>
-
-            <h2>About CJPTV</h2>
-
-            <p class="about-tagline">
-                AI • Technology • Digital Innovation
-            </p>
-
-            <p>
-                <strong>CJPTV</strong> is an independently
-                owned digital platform focused on technology,
-                artificial intelligence, digital content,
-                and innovative online experiences.
-            </p>
-
-            <p>
-                CJPTV is <strong>fully owned by Sambhav Gupta</strong>.
-                The platform and its digital products are
-                developed and managed under CJPTV.
-            </p>
-
-            <div class="about-divider"></div>
-
-            <p class="about-owner">
-                <span>Owner & Developer</span>
-                <strong>Sambhav Gupta</strong>
-            </p>
-
-            <p class="about-copyright">
-                © <span id="aboutYear"></span>
-                CJPTV. All Rights Reserved.
-            </p>
-
-        </div>
-
-    </div>
-
-
-    <!-- =====================================================
-         SCRIPTS
-    ====================================================== -->
-
-    <script src="memory.js"></script>
-    <script src="wiki.js"></script>
-    <script src="router.js"></script>
-    <script src="search.js"></script>
-
-    <script type="module" src="firebase.js"></script>
-    <script type="module" src="script.js"></script>
-
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head>
+<meta name="google-site-verification" content="8F2N0-1syD3l971mkXOhIGPr2U5BwfkXRc3STv7K0_8">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CJPTV News - Latest headlines in Hindi and English</title>
+<meta name="description" content="Latest India and world headlines in Hindi and English, with CJPTV AI.">
+<link rel="icon" href="assets/logo.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7846516978179432" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f0b0a;color:#f6efec;font:16px/1.45 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(90deg,#b3120b,#f8501c);position:sticky;top:0;z-index:3}
+header b{font-size:22px;flex:1}header img{width:34px;height:34px;border-radius:8px}
+button,.btn{border:0;border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer;background:#fff;color:#b3120b;font-size:14px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}nav button{background:#241b19;color:#fff;white-space:nowrap}nav button.on{background:#f8501c}
+.tick{display:flex;background:#1c1513;overflow:hidden;white-space:nowrap}.tick strong{background:#d40f06;padding:8px 12px;z-index:1}
+.tick div{padding:8px 0;animation:run 60s linear infinite}.tick a{margin-left:40px}@keyframes run{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+.tick:hover div{animation-play-state:paused}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+article{background:#1c1513;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}article img{width:100%;aspect-ratio:16/9;object-fit:cover}
+article div{padding:12px}h2{font-size:17px;margin:0 0 8px}small{color:#b9a7a1}article p{margin:8px 0;color:#d8ccc7;font-size:14px}
+article:first-child{grid-column:1/-1}article:first-child h2{font-size:26px}article:first-child img{max-height:420px}
+#own[hidden]{display:none}#own p{white-space:pre-wrap}summary{cursor:pointer;color:#ff8a5c;margin-top:8px}
+#note{grid-column:1/-1;text-align:center}footer{text-align:center;padding:24px;color:#8d7c76;font-size:13px}
+</style></head><body>
+<header><img src="assets/logo.png" alt=""><b>CJPTV News</b><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
+<div class="tick"><strong>TOP</strong><div id="tick"></div></div>
+<nav id="cats"></nav>
+<main id="own" hidden></main>
+<main id="list"><p id="note">Loading news...</p></main>
+<footer>Headlines and summaries belong to their publishers. Tap a story to read it at the source. News via Currents API.</footer>
+<script>
+const API="https://cjptv-backendv3.vercel.app/api/news";
+const CATS={top:["Top","मुख्य"],politics:["Politics","राजनीति"],world:["World","दुनिया"],business:["Business","व्यापार"],sports:["Sports","खेल"],entertainment:["Entertainment","मनोरंजन"],technology:["Tech","तकनीक"]};
+let lang="en",cat="top",run=0;
+try{lang=localStorage.getItem("cj_lang")||"en"}catch{}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const web=u=>/^https?:\/\//i.test(u||"");
+const when=d=>d?new Date(d.replace(" ","T")+"Z").toLocaleString(lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+function menu(){
+  $("lang").textContent=lang==="en"?"हिन्दी":"English";
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${v[lang==="hi"?1:0]}</button>`).join("");
+}
+function card(n){
+  return `<article>${web(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><a href="${esc(n.link)}" target="_blank" rel="noopener"><h2>${esc(n.title)}</h2></a><small>${esc(n.source_name||n.source_id)} · ${when(n.pubDate)}</small><p>${esc((n.description||"").slice(0,160))}</p><a class="btn" href="ai.html?q=${encodeURIComponent((lang==="hi"?"इस खबर को समझाइए: ":"Explain this news: ")+n.title)}">Ask AI</a></div></article>`;
+}
+async function load(quiet){
+  const id=++run;
+  if(!quiet)$("list").innerHTML='<p id="note">Loading news...</p>';
+  try{
+    const r=await fetch(`${API}?lang=${lang}&category=${cat}`), j=await r.json();
+    if(id!==run)return;
+    const rows=(j.results||[]).filter?.(n=>n.title&&web(n.link));
+    if(!r.ok||!rows?.length)throw Error();
+    $("list").innerHTML=rows.map(card).join("");
+    $("tick").innerHTML=rows.map(n=>`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>`).join("");
+  }catch{if(id===run&&!quiet)$("list").innerHTML='<p id="note">News could not load. Please try again shortly.</p>'}
+}
+$("cats").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;menu();load()}};
+$("lang").onclick=()=>{lang=lang==="en"?"hi":"en";try{localStorage.setItem("cj_lang",lang)}catch{}menu();load()};
+menu();load();setInterval(()=>{if(!document.hidden)load(true)},600000);
+</script><script type="module">
+import {auth} from "./firebase.js";
+import {getFirestore,collection,getDocs,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+const esc=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+try{
+  const snap=await getDocs(query(collection(getFirestore(auth.app),"articles"),orderBy("time","desc"),limit(12)));
+  const own=document.getElementById("own");
+  own.innerHTML=snap.docs.map(d=>{const a=d.data();return `<article>${/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.image||"")?`<img src="${a.image}" alt="">`:""}<div><h2>${esc(a.title)}</h2><small>CJPTV · ${new Date(a.time).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</small><details><summary>Read news</summary><p>${esc(a.body)}</p></details></div></article>`}).join("");
+  own.hidden=snap.empty;
+}catch(e){console.warn(e)}
+</script>
+</body></html>
