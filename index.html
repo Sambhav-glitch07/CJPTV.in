@@ -57,11 +57,12 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .ask-ai svg{width:48px;height:48px;fill:initial;stroke:none}.ask-ai:active{transform:scale(.96)}
 @keyframes ai-flow{to{--ai-angle:360deg}}@keyframes ai-breathe{0%,100%{opacity:.3}50%{opacity:.75}}
 footer{padding-bottom:100px}
+#sponsor{display:block;max-width:720px;margin:16px auto 0}#sponsor img{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:16px;background:#181110;border:1px solid #281c19}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="top"><header><button id="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
 <div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"></nav></div>
-<main class="wrap"><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
+<main class="wrap"><a id="sponsor" target="_blank" rel="sponsored noopener" hidden><small></small><img alt=""></a><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
 <section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
 <footer>Headlines and summaries belong to their publishers. News via Currents API.<br><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="editorial.html">Editorial policy</a></footer>
 <div id="story" hidden></div>
@@ -103,7 +104,7 @@ async function load(quiet){
 }
 function open_(n){
   const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
-  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt=""></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
+  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt="" onerror="this.parentNode.remove()"></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
   $("story").hidden=false;$("story").scrollTop=0;document.body.style.overflow="hidden";document.title=n.title;
   const url=`https://cjptv.in/share?${key}`;
   $("back").onclick=close_;
@@ -120,7 +121,20 @@ addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
 $("x").onclick=()=>drawer(false);
 $("cats").onclick=$("scats").onclick=e=>{const c=e.target.closest("[data-c]")?.dataset.c;if(c){cat=c;drawer(false);menu();load();scrollTo({top:0,behavior:"smooth"})}};
 $("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}menu();load()};
-menu();load();setInterval(()=>{if(!document.hidden)load(true)},600000);
+// CJPTV stories: fetch only the text first; each photo then loads on its own
+async function loadOwn(){
+  try{
+    const mask=["title","body","time","author","tags"].map(f=>"mask.fieldPaths="+f).join("&");
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/cjptv-ai/databases/(default)/documents/articles?pageSize=9&orderBy=time%20desc&${mask}`);
+    if(!r.ok)throw Error(r.status);
+    own=((await r.json()).documents||[]).map(d=>{const f=d.fields||{},v=k=>f[k]?.stringValue||"",id=d.name.split("/").pop();
+      return {id,title:v("title"),description:v("body"),tags:v("tags"),source_name:v("author")||"CJPTV",time:Number(f.time?.integerValue||f.time?.doubleValue||0),image_url:`${API}/share?id=${id}&img=1&v=${encodeURIComponent(d.updateTime||"")}`}});
+    try{localStorage.setItem("cj_own",JSON.stringify(own))}catch{}
+    showOwn();
+  }catch(e){console.warn(e)}
+}
+try{own=JSON.parse(localStorage.getItem("cj_own"))||[]}catch{}
+menu();load();loadOwn();setInterval(()=>{if(!document.hidden)loadOwn()},600000);setInterval(()=>{if(!document.hidden)load(true)},600000);
 const q=new URLSearchParams(location.search), shared=q.get("id")?"id="+encodeURIComponent(q.get("id")):q.get("s")?"s="+encodeURIComponent(q.get("s")):"";
 if(shared)fetch(`${API}/share?${shared}&json=1`).then(r=>r.json()).then(n=>open_({...n,id:q.get("id"),share:q.get("s")})).catch(()=>{});
 </script>
@@ -128,9 +142,10 @@ if(shared)fetch(`${API}/share?${shared}&json=1`).then(r=>r.json()).then(n=>open_
 import {auth} from "./firebase.js";
 import {getFirestore,collection,getDocs,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 try{
-  const snap=await getDocs(query(collection(getFirestore(auth.app),"articles"),orderBy("time","desc"),limit(9)));
-  own=snap.docs.map(d=>{const a=d.data();return {id:d.id,title:a.title,description:a.body,image_url:a.image,time:a.time,source_name:a.author||"CJPTV",tags:a.tags}});
-  showOwn();
+  const snap=await getDocs(query(collection(getFirestore(auth.app),"sponsors"),orderBy("time","desc"),limit(20)));
+  const live=snap.docs.map(d=>d.data()).filter(a=>(!a.until||Date.now()<=a.until)&&/^https:\/\//.test(a.link||"")&&/^data:image\/jpeg;base64,/.test(a.image||""));
+  if(live.length){const a=live[Math.floor(Math.random()*live.length)],el=document.getElementById("sponsor");
+    el.href=a.link;el.querySelector("small").textContent="Sponsored · "+a.name;el.querySelector("img").src=a.image;el.querySelector("img").alt=a.name;el.hidden=false}
 }catch(e){console.warn(e)}
 </script>
 </body></html>
