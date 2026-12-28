@@ -31,7 +31,7 @@ footer{text-align:center;padding:30px 16px;color:#8d7c76;font-size:12px}
 <div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"></nav></div>
 <main class="wrap"><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
 <section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
-<footer>Headlines and summaries belong to their publishers. News via Currents API.<br>CJPTV News</footer>
+<footer>Headlines and summaries belong to their publishers. News via Currents API.<br><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="editorial.html">Editorial policy</a></footer>
 <div id="story" hidden></div>
 <script>
 const API="https://cjptv-backendv3.vercel.app/api";
@@ -66,11 +66,11 @@ async function load(quiet){
 }
 function open_(n){
   const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
-  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt=""></p>`:""}<p>${esc(n.description)}</p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
+  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt=""></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
   $("story").hidden=false;$("story").scrollTop=0;document.body.style.overflow="hidden";document.title=n.title;
   const url=`https://cjptv.in/share?${key}`;
   $("back").onclick=close_;
-  if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url),"_blank");
+  if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url+(n.tags?"\n"+n.tags:"")),"_blank");
     $("share").onclick=()=>navigator.share?navigator.share({title:n.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>$("share").textContent=T("Link copied","लिंक कॉपी हुआ"))}
 }
 function close_(){$("story").hidden=true;document.body.style.overflow="";document.title="CJPTV News";history.replaceState(null,"",location.pathname)}
@@ -88,7 +88,7 @@ import {auth} from "./firebase.js";
 import {getFirestore,collection,getDocs,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 try{
   const snap=await getDocs(query(collection(getFirestore(auth.app),"articles"),orderBy("time","desc"),limit(9)));
-  own=snap.docs.map(d=>{const a=d.data();return {id:d.id,title:a.title,description:a.body,image_url:a.image,time:a.time,source_name:"CJPTV"}});
+  own=snap.docs.map(d=>{const a=d.data();return {id:d.id,title:a.title,description:a.body,image_url:a.image,time:a.time,source_name:a.author||"CJPTV",tags:a.tags}});
   showOwn();
 }catch(e){console.warn(e)}
 </script>
