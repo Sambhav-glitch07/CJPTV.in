@@ -26,16 +26,45 @@ article.big{grid-column:1/-1;display:block;position:relative;padding:0;overflow:
 #story{position:fixed;inset:0;z-index:9;background:#0d0908;overflow:auto}#story .in{max-width:720px;margin:auto;padding:14px 16px 40px}#story img{width:100%;border-radius:16px}#story h1{font-size:25px;line-height:1.3}#story p{white-space:pre-wrap;font-size:17px;color:#e3d7d2}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.wa{background:#25d366;color:#06301a}
 footer{text-align:center;padding:30px 16px;color:#8d7c76;font-size:12px}
+
+body::before,body::after{content:"";position:fixed;width:420px;height:420px;border-radius:50%;filter:blur(90px);opacity:.28;z-index:-1;pointer-events:none;background:#f8501c;top:20%;left:-160px;animation:drift 9s ease-in-out infinite alternate}
+body::after{background:#d4066b;left:auto;right:-160px;top:60%;animation-delay:-4s}@keyframes drift{to{transform:translate(80px,-90px) scale(1.25)}}
+html{background:#0d0908}body{background:transparent}
+header{background-size:250% 100%;background-image:linear-gradient(100deg,#8f0b06,#d40f06,#f8501c,#d4066b,#8f0b06);animation:flow 8s linear infinite}@keyframes flow{to{background-position:250% 0}}
+.tick strong{animation:blink 1.4s ease-in-out infinite}@keyframes blink{50%{background:#ff6a1c}}
+article{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s,box-shadow .25s,border-color .25s}
+@keyframes rise{from{opacity:0;translate:0 34px;scale:.94}}
+article:hover,article:active{transform:translateY(-5px);border-color:#f8501c;box-shadow:0 12px 32px #f8501c55}
+article:nth-child(2){animation-delay:.07s}article:nth-child(3){animation-delay:.14s}article:nth-child(4){animation-delay:.21s}article:nth-child(5){animation-delay:.28s}article:nth-child(n+6){animation-delay:.35s}
+.big img{animation:zoom 12s ease-in-out infinite alternate}@keyframes zoom{to{transform:scale(1.12)}}
+.big::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 40%,#fff3 50%,#0000 60%);translate:-100% 0;animation:shine 5s infinite;pointer-events:none}@keyframes shine{60%,100%{translate:100% 0}}
+h3{border:0;padding:0}h3::after{content:"";display:block;width:56px;height:4px;margin-top:6px;border-radius:4px;background:linear-gradient(90deg,#f8501c,#d4066b);animation:grow 2s ease-in-out infinite alternate}@keyframes grow{to{width:130px}}
+nav button.on{box-shadow:0 0 16px #f8501c}button:active,.btn:active{transform:scale(.93)}
+#story{animation:slide .35s ease both}@keyframes slide{from{opacity:0;translate:0 40px}}
+#menu{width:40px;height:40px;padding:0;border-radius:50%;background:#ffffff1f;display:grid;place-items:center}#menu svg{width:22px;height:22px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu svg{stroke:#fff}
+#shade{position:fixed;inset:0;z-index:7;background:#000b;backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:.3s}
+#side{position:fixed;z-index:8;top:0;bottom:0;left:0;width:min(320px,86vw);overflow:auto;background:#140d0c;border-radius:0 26px 26px 0;translate:-105% 0;visibility:hidden;transition:.35s cubic-bezier(.2,.8,.2,1)}
+.open #side{translate:0;visibility:visible}.open #shade{opacity:1;visibility:visible}.open{overflow:hidden}
+.sh{display:flex;align-items:center;gap:12px;padding:24px 18px;background:linear-gradient(135deg,#8f0b06,#f8501c)}.sh img{width:46px;height:46px;border-radius:14px}.sh b{flex:1;font-size:19px}.sh small{display:block;color:#fff;opacity:.8;font-weight:400}
+#x{width:34px;height:34px;padding:0;border-radius:50%;background:#0003;color:#fff;font-size:22px;line-height:1}
+.lab{margin:20px 20px 10px;font-size:11px;letter-spacing:.14em;color:#8f7b75}
+#scats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}#scats button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:16px;background:#211715;color:#f1e7e3;border:1px solid #33231f;text-align:left}#scats button.on{background:linear-gradient(135deg,#d40f06,#f8501c);border-color:transparent}#scats svg{width:22px;height:22px}
+.links{padding:0 16px 30px}.links a{display:flex;justify-content:space-between;padding:14px 6px;border-bottom:1px solid #2a1d1a;font-size:15px}.links a::after{content:"";width:7px;height:7px;margin-top:8px;border-radius:50%;background:#f8501c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<div class="top"><header><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
+<div class="top"><header><button id="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
 <div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"></nav></div>
 <main class="wrap"><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
 <section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
 <footer>Headlines and summaries belong to their publishers. News via Currents API.<br><a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="editorial.html">Editorial policy</a></footer>
 <div id="story" hidden></div>
+<div id="shade"></div>
+<aside id="side"><div class="sh"><img src="assets/logo.png" alt=""><b>CJPTV News<small>cjptv.in</small></b><button id="x" aria-label="Close menu">×</button></div><div class="lab">SECTIONS</div><div id="scats"></div><div class="lab">MORE</div><div class="links"><a href="ai.html">CJPTV AI</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="editorial.html">Editorial policy</a><a href="https://instagram.com/realcjptv.in" target="_blank" rel="noopener">Instagram</a></div></aside>
 <script>
 const API="https://cjptv-backendv3.vercel.app/api";
 const CATS={top:["Top","मुख्य"],politics:["Politics","राजनीति"],world:["World","दुनिया"],business:["Business","व्यापार"],sports:["Sports","खेल"],entertainment:["Entertainment","मनोरंजन"],technology:["Tech","तकनीक"]};
+const ICO={top:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",politics:"M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z",world:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",business:"M4 8h16v11H4zM9 8V5h6v3",sports:"M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8",entertainment:"M4 5h16v14H4zM10 9l5 3-5 3z",technology:"M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"};
 let lang="en",cat="top",run=0,rows=[];
 try{lang=localStorage.getItem("cj_lang")||"en"}catch{}
 const $=id=>document.getElementById(id), T=(en,hi)=>lang==="hi"?hi:en;
@@ -48,7 +77,7 @@ const showOwn=()=>{$("own").innerHTML=own.map((n,i)=>card(n,false,"o"+i)).join("
 function menu(){
   $("lang").textContent=T("हिन्दी","English");$("h1").textContent=T("CJPTV Special","CJPTV विशेष");$("h2").textContent=T("Latest News","ताज़ा खबरें");
   $("date").textContent=new Date().toLocaleDateString(T("en-IN","hi-IN"),{weekday:"long",day:"numeric",month:"long"});
-  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${T(...v)}</button>`).join("");showOwn();
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${T(...v)}</button>`).join("");$("scats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}"><svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>${T(...v)}</button>`).join("");showOwn();
 }
 async function load(quiet){
   const id=++run;
@@ -77,7 +106,11 @@ function close_(){$("story").hidden=true;document.body.style.overflow="";documen
 document.addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(!el)return;e.preventDefault();const k=el.dataset.k, n=(k[0]==="o"?own:rows)[k.slice(1)];if(n){history.pushState(null,"","#story");open_(n)}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("article"))e.target.click()});
 addEventListener("popstate",()=>{if(!$("story").hidden)close_()});
-$("cats").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;menu();load()}};
+const drawer=on=>{document.body.classList.toggle("open",on);$("menu").setAttribute("aria-expanded",on)};
+$("menu").onclick=()=>drawer(true);$("shade").onclick=()=>drawer(false);
+addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+$("x").onclick=()=>drawer(false);
+$("cats").onclick=$("scats").onclick=e=>{const c=e.target.closest("[data-c]")?.dataset.c;if(c){cat=c;drawer(false);menu();load();scrollTo({top:0,behavior:"smooth"})}};
 $("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}menu();load()};
 menu();load();setInterval(()=>{if(!document.hidden)load(true)},600000);
 const q=new URLSearchParams(location.search), shared=q.get("id")?"id="+encodeURIComponent(q.get("id")):q.get("s")?"s="+encodeURIComponent(q.get("s")):"";
