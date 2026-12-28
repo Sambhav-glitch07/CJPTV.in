@@ -93,6 +93,7 @@ h3::after{background:linear-gradient(90deg,#ff8000 33%,#fff 33% 66%,#12a50c 66%)
 .ask-ai svg{width:44px;height:44px}
 @media (max-width:700px){.ask-ai{right:14px;bottom:calc(88px + env(safe-area-inset-bottom))}footer{padding-bottom:170px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+article>a{display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start}article.big>a{display:block}
 </style></head><body>
 <div class="top"><header><button id="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="find" aria-label="Search news" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4.5 4.5"/></svg></button><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
 <form id="sbar" role="search" hidden><input id="sq" type="search" maxlength="80" autocomplete="off"><button type="button" id="sclose" aria-label="Close search">×</button></form>
@@ -121,7 +122,11 @@ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pic=u=>/^(https?:\/\/|data:image\/jpeg;base64,)/.test(u||"")?u:"";
 const ago=t=>{const m=Math.round((t-Date.now())/60000),f=new Intl.RelativeTimeFormat(T("en","hi"),{numeric:"auto"});return m>-60?f.format(Math.min(0,m),"minute"):f.format(Math.round(m/60),"hour")};
 const when=t=>t&&Date.now()-t<86400000?ago(t):t?new Date(t).toLocaleString(T("en-IN","hi-IN"),{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
-const card=(n,big,k)=>`<article class="${big?"big":""}" data-k="${k}" tabindex="0">${pic(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.src='assets/logo.png'">`:big?'<img src="assets/logo.png" alt="">':""}<div class="t"><h2>${esc(n.title)}</h2><small>${esc(n.source_name)} · ${when(n.time)}</small></div></article>`;
+const card=(n,big,k)=>{
+  const href=n.id?`/share?id=${encodeURIComponent(n.id)}`:n.share?`/share?s=${encodeURIComponent(n.share)}`:/^https?:\/\//.test(n.link||"")?n.link:"#story";
+  const img=pic(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/logo.png'">`:big?'<img src="assets/logo.png" alt="">':"";
+  return `<article class="${big?"big":""}"><a href="${esc(href)}" data-k="${k}">${img}<div class="t"><h2>${esc(n.title)}</h2><small>${esc(n.source_name)} · ${when(n.time)}</small></div></a></article>`;
+};
 let own=[];
 const showOwn=()=>{$("own").innerHTML=own.map((n,i)=>card(n,false,"o"+i)).join("");$("ownbox").hidden=searching||!own.length||cat!=="top"};
 function menu(){
@@ -142,7 +147,7 @@ async function load(quiet){
     rows=j.results.map(n=>({...n,time:n.pubDate?Date.parse(n.pubDate.replace(" ","T")+"Z"):0}));
     const lead=Math.max(0,rows.findIndex(n=>pic(n.image_url)));
     $("list").innerHTML=card(rows[lead],true,"n"+lead)+rows.map((n,i)=>i===lead?"":card(n,false,"n"+i)).join("");
-    const t=$("tick");t.innerHTML=rows.slice(0,10).map(n=>`<a href="#" data-k="n${rows.indexOf(n)}">${esc(n.title)}</a>`).join("");
+    const t=$("tick");t.innerHTML=rows.slice(0,10).map(n=>`<a href="${esc(/^https?:\/\//.test(n.link||"")?n.link:"#story")}" data-k="n${rows.indexOf(n)}">${esc(n.title)}</a>`).join("");
     t.style.animationDuration=t.scrollWidth/55+"s";
   }catch{if(id===run&&!quiet)$("list").innerHTML=`<p>${T("News could not load. Please try again shortly.","खबरें लोड नहीं हुईं। थोड़ी देर बाद कोशिश करें।")}</p>`}
 }
@@ -151,13 +156,19 @@ function open_(n){
   $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt="" onerror="this.parentNode.remove()"></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
   $("story").hidden=false;$("story").scrollTop=0;document.body.style.overflow="hidden";document.title=n.title;
   const url=`https://cjptv.in/share?${key}`;
-  $("back").onclick=close_;
+  $("back").onclick=()=>location.hash==="#story"?history.back():close_();
   if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url+(n.tags?"\n"+n.tags:"")),"_blank");
     $("share").onclick=()=>navigator.share?navigator.share({title:n.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>$("share").textContent=T("Link copied","लिंक कॉपी हुआ"))}
 }
 function close_(){$("story").hidden=true;document.body.style.overflow="";document.title="CJPTV News";history.replaceState(null,"",location.pathname)}
-document.addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(!el)return;e.preventDefault();const k=el.dataset.k, n=(k[0]==="o"?own:k[0]==="f"?found:rows)[k.slice(1)];if(n){history.pushState(null,"","#story");open_(n)}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("article"))e.target.click()});
+document.addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  const el=e.target.closest("[data-k]")||e.target.closest("article")?.querySelector("[data-k]");
+  if(!el)return;
+  e.preventDefault();
+  const k=el.dataset.k, n=(k[0]==="o"?own:k[0]==="f"?found:rows)[k.slice(1)];
+  if(n){history.pushState(null,"","#story");open_(n)}
+});
 addEventListener("popstate",()=>{if(!$("story").hidden)close_()});
 const drawer=on=>{document.body.classList.toggle("open",on);$("menu").setAttribute("aria-expanded",on)};
 $("menu").onclick=()=>drawer(true);$("shade").onclick=()=>drawer(false);
