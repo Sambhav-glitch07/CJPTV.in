@@ -30,7 +30,7 @@ body{padding-bottom:96px}body:has(.input-area){padding-bottom:0}.input-area{bott
   nav.innerHTML = `<div class="cjview"><div class="cjtrack"><span class="cjpill"></span>${items.map(([to, label, d]) => `<a href="${to.startsWith("http") ? to : base + to}" draggable="false"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${label}</span></a>`).join("")}</div></div><div class="cjdots"><i></i><i></i></div>`;
   document.body.append(nav);
   const track = nav.querySelector(".cjtrack"), pill = nav.querySelector(".cjpill"), links = [...nav.querySelectorAll("a")];
-  let sheet = 0, sel = current, down = false, armed = true;
+  let sheet = 0, sel = current, down = false, armed = true, turned = false;
   const select = i => {
     sel = i;
     pill.style.opacity = i < 0 ? 0 : 1;
@@ -46,14 +46,16 @@ body{padding-bottom:96px}body:has(.input-area){padding-bottom:0}.input-area{bott
   const move = e => {
     const r = nav.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
     // sliding to the edge of the bar turns to the other set of buttons
-    if (armed && ((f > .93 && sheet === 0) || (f < .07 && sheet === 1))) { show(1 - sheet); armed = false; }
-    if (f > .15 && f < .85) armed = true;
-    select(sheet * 4 + Math.min(3, Math.max(0, Math.floor(f * 4))));
+    if (armed && ((f > .93 && sheet === 0) || (f < .07 && sheet === 1))) { show(1 - sheet); armed = false; turned = true; }
+    if (f > .15 && f < .85) { armed = true; turned = false; }
+    // just after turning, nothing is picked, so lifting the finger opens nothing
+    select(turned ? -1 : sheet * 4 + Math.min(3, Math.max(0, Math.floor(f * 4))));
   };
   nav.addEventListener("pointerdown", e => {
     down = true;
     const r = nav.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
-    armed = f > .15 && f < .85;
+    armed = sheet === 0 ? f <= .93 : f >= .07;
+    turned = false;
     nav.setPointerCapture(e.pointerId);
     select(sheet * 4 + Math.min(3, Math.max(0, Math.floor(f * 4))));
   });
@@ -64,6 +66,7 @@ body{padding-bottom:96px}body:has(.input-area){padding-bottom:0}.input-area{bott
     down = false;
     const r = nav.getBoundingClientRect();
     if (e.clientY < r.top - 40) return reset();
+    if (turned) return select(current);  // keep the new set of buttons on screen
     go(sel);
   });
   const go = i => {
