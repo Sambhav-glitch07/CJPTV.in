@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://cjptv.in/news-sitemap.xml
+Sitemap: https://cjptv.in/sitemap.xml
