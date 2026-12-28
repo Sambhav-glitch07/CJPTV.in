@@ -4,70 +4,92 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CJPTV News - Latest headlines in Hindi and English</title>
 <meta name="description" content="Latest India and world headlines in Hindi and English, with CJPTV AI.">
+<meta property="og:title" content="CJPTV News"><meta property="og:image" content="https://cjptv.in/assets/logo.png">
 <link rel="icon" href="assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7846516978179432" crossorigin="anonymous"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0f0b0a;color:#f6efec;font:16px/1.45 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}
-header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(90deg,#b3120b,#f8501c);position:sticky;top:0;z-index:3}
-header b{font-size:22px;flex:1}header img{width:34px;height:34px;border-radius:8px}
-button,.btn{border:0;border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer;background:#fff;color:#b3120b;font-size:14px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px}nav button{background:#241b19;color:#fff;white-space:nowrap}nav button.on{background:#f8501c}
-.tick{display:flex;background:#1c1513;overflow:hidden;white-space:nowrap}.tick strong{background:#d40f06;padding:8px 12px;z-index:1}
-.tick div{padding:8px 0;animation:run 60s linear infinite}.tick a{margin-left:40px}@keyframes run{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-.tick:hover div{animation-play-state:paused}
-main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
-article{background:#1c1513;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}article img{width:100%;aspect-ratio:16/9;object-fit:cover}
-article div{padding:12px}h2{font-size:17px;margin:0 0 8px}small{color:#b9a7a1}article p{margin:8px 0;color:#d8ccc7;font-size:14px}
-article:first-child{grid-column:1/-1}article:first-child h2{font-size:26px}article:first-child img{max-height:420px}
-#own[hidden]{display:none}#own p{white-space:pre-wrap}summary{cursor:pointer;color:#ff8a5c;margin-top:8px}
-#note{grid-column:1/-1;text-align:center}footer{text-align:center;padding:24px;color:#8d7c76;font-size:13px}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#0d0908;color:#f7f0ed;font:16px/1.45 Inter,"Noto Sans Devanagari",system-ui,sans-serif}a{color:inherit;text-decoration:none}
+.top{position:sticky;top:0;z-index:5;background:#0d0908}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(100deg,#8f0b06,#d40f06 55%,#f8501c)}header img{width:38px;height:38px;border-radius:10px}
+.brand{flex:1;font-weight:800;font-size:21px;line-height:1.1}.brand small{display:block;font-size:11px;font-weight:400;opacity:.85}
+button,.btn{border:0;border-radius:22px;padding:9px 15px;font:600 14px Inter,"Noto Sans Devanagari",sans-serif;cursor:pointer;background:#fff;color:#a30d07}
+.tick{display:flex;background:#1b1311;overflow:hidden;white-space:nowrap;font-size:14px}.tick strong{background:#d40f06;padding:9px 12px;z-index:1}
+#tick{display:inline-block;padding:9px 0 9px 100vw;animation:run linear infinite}#tick a{margin-right:48px}@keyframes run{to{transform:translateX(-100%)}}.tick:active #tick,.tick:hover #tick{animation-play-state:paused}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid #2a1d1a;scrollbar-width:none}nav button{background:#221816;color:#e9dcd7;white-space:nowrap}nav button.on{background:#f8501c;color:#fff}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}h3{margin:22px 0 12px;padding-left:10px;border-left:5px solid #f8501c;font-size:19px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+article{display:flex;gap:12px;background:#181110;border:1px solid #281c19;border-radius:16px;padding:10px;cursor:pointer;transition:transform .15s}article:hover{transform:translateY(-3px)}
+article img{width:112px;height:86px;flex:none;object-fit:cover;border-radius:10px}h2{font-size:15px;margin:0 0 6px;font-weight:600}small{color:#ab9791;font-size:12px}
+article.big{grid-column:1/-1;display:block;position:relative;padding:0;overflow:hidden;min-height:240px}.big img{width:100%;height:clamp(240px,45vw,430px);border-radius:0}.big .t{position:absolute;inset:auto 0 0;padding:50px 16px 16px;background:linear-gradient(#0000,#000e)}.big h2{font-size:clamp(20px,3.5vw,32px);font-weight:800}
+.sk{height:108px;border-radius:16px;background:#1d1513;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.45}}
+#story{position:fixed;inset:0;z-index:9;background:#0d0908;overflow:auto}#story .in{max-width:720px;margin:auto;padding:14px 16px 40px}#story img{width:100%;border-radius:16px}#story h1{font-size:25px;line-height:1.3}#story p{white-space:pre-wrap;font-size:17px;color:#e3d7d2}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.wa{background:#25d366;color:#06301a}
+footer{text-align:center;padding:30px 16px;color:#8d7c76;font-size:12px}
 </style></head><body>
-<header><img src="assets/logo.png" alt=""><b>CJPTV News</b><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
-<div class="tick"><strong>TOP</strong><div id="tick"></div></div>
-<nav id="cats"></nav>
-<main id="own" hidden></main>
-<main id="list"><p id="note">Loading news...</p></main>
-<footer>Headlines and summaries belong to their publishers. Tap a story to read it at the source. News via Currents API.</footer>
+<div class="top"><header><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
+<div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"></nav></div>
+<main class="wrap"><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
+<section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
+<footer>Headlines and summaries belong to their publishers. News via Currents API.<br>CJPTV News</footer>
+<div id="story" hidden></div>
 <script>
-const API="https://cjptv-backendv3.vercel.app/api/news";
+const API="https://cjptv-backendv3.vercel.app/api";
 const CATS={top:["Top","मुख्य"],politics:["Politics","राजनीति"],world:["World","दुनिया"],business:["Business","व्यापार"],sports:["Sports","खेल"],entertainment:["Entertainment","मनोरंजन"],technology:["Tech","तकनीक"]};
-let lang="en",cat="top",run=0;
+let lang="en",cat="top",run=0,rows=[];
 try{lang=localStorage.getItem("cj_lang")||"en"}catch{}
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id), T=(en,hi)=>lang==="hi"?hi:en;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const web=u=>/^https?:\/\//i.test(u||"");
-const when=d=>d?new Date(d.replace(" ","T")+"Z").toLocaleString(lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+const pic=u=>/^(https?:\/\/|data:image\/jpeg;base64,)/.test(u||"")?u:"";
+const when=t=>t?new Date(t).toLocaleString(T("en-IN","hi-IN"),{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+const card=(n,big,k)=>`<article class="${big?"big":""}" data-k="${k}" tabindex="0">${pic(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.src='assets/logo.png'">`:big?'<img src="assets/logo.png" alt="">':""}<div class="t"><h2>${esc(n.title)}</h2><small>${esc(n.source_name)} · ${when(n.time)}</small></div></article>`;
+let own=[];
+const showOwn=()=>{$("own").innerHTML=own.map((n,i)=>card(n,false,"o"+i)).join("");$("ownbox").hidden=!own.length||cat!=="top"};
 function menu(){
-  $("lang").textContent=lang==="en"?"हिन्दी":"English";
-  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${v[lang==="hi"?1:0]}</button>`).join("");
-}
-function card(n){
-  return `<article>${web(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><a href="${esc(n.link)}" target="_blank" rel="noopener"><h2>${esc(n.title)}</h2></a><small>${esc(n.source_name||n.source_id)} · ${when(n.pubDate)}</small><p>${esc((n.description||"").slice(0,160))}</p><a class="btn" href="ai.html?q=${encodeURIComponent((lang==="hi"?"इस खबर को समझाइए: ":"Explain this news: ")+n.title)}">Ask AI</a></div></article>`;
+  $("lang").textContent=T("हिन्दी","English");$("h1").textContent=T("CJPTV Special","CJPTV विशेष");$("h2").textContent=T("Latest News","ताज़ा खबरें");
+  $("date").textContent=new Date().toLocaleDateString(T("en-IN","hi-IN"),{weekday:"long",day:"numeric",month:"long"});
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${T(...v)}</button>`).join("");showOwn();
 }
 async function load(quiet){
   const id=++run;
-  if(!quiet)$("list").innerHTML='<p id="note">Loading news...</p>';
+  if(!quiet)$("list").innerHTML='<div class="sk"></div>'.repeat(6);
   try{
-    const r=await fetch(`${API}?lang=${lang}&category=${cat}`), j=await r.json();
+    const r=await fetch(`${API}/news?lang=${lang}&category=${cat}`), j=await r.json();
     if(id!==run)return;
-    const rows=(j.results||[]).filter?.(n=>n.title&&web(n.link));
-    if(!r.ok||!rows?.length)throw Error();
-    $("list").innerHTML=rows.map(card).join("");
-    $("tick").innerHTML=rows.map(n=>`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a>`).join("");
-  }catch{if(id===run&&!quiet)$("list").innerHTML='<p id="note">News could not load. Please try again shortly.</p>'}
+    if(!r.ok||!j.results?.length)throw Error();
+    rows=j.results.map(n=>({...n,time:n.pubDate?Date.parse(n.pubDate.replace(" ","T")+"Z"):0}));
+    const lead=Math.max(0,rows.findIndex(n=>pic(n.image_url)));
+    $("list").innerHTML=card(rows[lead],true,"n"+lead)+rows.map((n,i)=>i===lead?"":card(n,false,"n"+i)).join("");
+    const t=$("tick");t.innerHTML=rows.slice(0,10).map(n=>`<a href="#" data-k="n${rows.indexOf(n)}">${esc(n.title)}</a>`).join("");
+    t.style.animationDuration=t.scrollWidth/55+"s";
+  }catch{if(id===run&&!quiet)$("list").innerHTML=`<p>${T("News could not load. Please try again shortly.","खबरें लोड नहीं हुईं। थोड़ी देर बाद कोशिश करें।")}</p>`}
 }
+function open_(n){
+  const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
+  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt=""></p>`:""}<p>${esc(n.description)}</p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
+  $("story").hidden=false;$("story").scrollTop=0;document.body.style.overflow="hidden";document.title=n.title;
+  const url=`${API}/share?${key}`;
+  $("back").onclick=close_;
+  if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url),"_blank");
+    $("share").onclick=()=>navigator.share?navigator.share({title:n.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>$("share").textContent=T("Link copied","लिंक कॉपी हुआ"))}
+}
+function close_(){$("story").hidden=true;document.body.style.overflow="";document.title="CJPTV News";history.replaceState(null,"",location.pathname)}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(!el)return;e.preventDefault();const k=el.dataset.k, n=(k[0]==="o"?own:rows)[k.slice(1)];if(n){history.pushState(null,"","#story");open_(n)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("article"))e.target.click()});
+addEventListener("popstate",()=>{if(!$("story").hidden)close_()});
 $("cats").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;menu();load()}};
-$("lang").onclick=()=>{lang=lang==="en"?"hi":"en";try{localStorage.setItem("cj_lang",lang)}catch{}menu();load()};
+$("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}menu();load()};
 menu();load();setInterval(()=>{if(!document.hidden)load(true)},600000);
-</script><script type="module">
+const q=new URLSearchParams(location.search), shared=q.get("id")?"id="+encodeURIComponent(q.get("id")):q.get("s")?"s="+encodeURIComponent(q.get("s")):"";
+if(shared)fetch(`${API}/share?${shared}&json=1`).then(r=>r.json()).then(n=>open_({...n,id:q.get("id"),share:q.get("s")})).catch(()=>{});
+</script>
+<script type="module">
 import {auth} from "./firebase.js";
 import {getFirestore,collection,getDocs,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
-const esc=t=>String(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 try{
-  const snap=await getDocs(query(collection(getFirestore(auth.app),"articles"),orderBy("time","desc"),limit(12)));
-  const own=document.getElementById("own");
-  own.innerHTML=snap.docs.map(d=>{const a=d.data();return `<article>${/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.image||"")?`<img src="${a.image}" alt="">`:""}<div><h2>${esc(a.title)}</h2><small>CJPTV · ${new Date(a.time).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</small><details><summary>Read news</summary><p>${esc(a.body)}</p></details></div></article>`}).join("");
-  own.hidden=snap.empty;
+  const snap=await getDocs(query(collection(getFirestore(auth.app),"articles"),orderBy("time","desc"),limit(9)));
+  own=snap.docs.map(d=>{const a=d.data();return {id:d.id,title:a.title,description:a.body,image_url:a.image,time:a.time,source_name:"CJPTV"}});
+  showOwn();
 }catch(e){console.warn(e)}
 </script>
 </body></html>
