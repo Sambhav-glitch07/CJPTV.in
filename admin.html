@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>CJPTV Newsroom</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:600px;padding:16px;background:#0f0b0a;color:#f6efec;font:16px system-ui}
+input,textarea{width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #443330;background:#1c1513;color:inherit;font:inherit}
+button{border:0;border-radius:20px;padding:11px 18px;margin:6px 6px 6px 0;background:#f8501c;color:#fff;font-weight:700}
+img{max-width:100%;border-radius:12px}li{margin:14px 0}[hidden]{display:none}</style></head><body>
+<h1>CJPTV Newsroom</h1><p id="msg">Please sign in.</p>
+<button id="login">Sign in with Google</button><button id="logout" hidden>Sign out</button>
+<div id="editor" hidden>
+<input id="title" maxlength="150" placeholder="Headline">
+<textarea id="body" rows="10" maxlength="10000" placeholder="Write the news"></textarea>
+<input id="photo" type="file" accept="image/*"><img id="preview" alt="" hidden>
+<button id="save">Publish</button><button id="clear">Clear</button>
+<h2>Published</h2><ul id="list"></ul></div>
+<script type="module">
+import {auth,provider,signInWithPopup,signOut,onAuthStateChanged} from "./firebase.js";
+import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+const db=getFirestore(auth.app), news=collection(db,"articles"), $=id=>document.getElementById(id);
+let image="", editing="", rows=[];
+const say=t=>$("msg").textContent=t;
+const show=src=>{image=src;$("preview").src=src;$("preview").hidden=!src};
+function reset(){editing="";$("title").value=$("body").value=$("photo").value="";show("");$("save").textContent="Publish"}
+async function load(){
+  rows=(await getDocs(query(news,orderBy("time","desc"),limit(30)))).docs.map(d=>({id:d.id,...d.data()}));
+  $("list").replaceChildren(...rows.map(a=>{const li=document.createElement("li");li.append(a.title,document.createElement("br"));
+    for(const [t,f] of [["Edit",()=>{editing=a.id;$("title").value=a.title;$("body").value=a.body;show(a.image);$("save").textContent="Save changes";scrollTo(0,0)}],
+      ["Delete",async()=>{if(confirm("Delete this news?")){try{await deleteDoc(doc(news,a.id));await load()}catch{say("Could not delete.")}}}]]){
+      const b=document.createElement("button");b.textContent=t;b.onclick=f;li.append(b)}
+    return li}));
+}
+onAuthStateChanged(auth,async u=>{
+  $("editor").hidden=true;$("login").hidden=!!u&&!u.isAnonymous;$("logout").hidden=!u;
+  if(!u||u.isAnonymous)return say("Please sign in.");
+  try{await getDoc(doc(db,"admin","check"));$("editor").hidden=false;say("Signed in as "+u.email);await load()}
+  catch{say("This account has no access.")}
+});
+$("login").onclick=()=>signInWithPopup(auth,provider).catch(()=>say("Sign in failed."));
+$("logout").onclick=()=>signOut(auth);
+$("clear").onclick=reset;
+$("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const k=Math.min(1,1000/img.width),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+    const out=c.toDataURL("image/jpeg",.7);out.length<700000?show(out):say("That photo is too large. Choose another.")};
+  img.src=URL.createObjectURL(f)};
+$("save").onclick=async()=>{
+  const title=$("title").value.trim(), body=$("body").value.trim();
+  if(!title||!body)return say("Add a headline and the news.");
+  $("save").disabled=true;
+  try{editing?await updateDoc(doc(news,editing),{title,body,image}):await addDoc(news,{title,body,image,time:Date.now()});reset();await load();say("Saved. It is now on the website.")}
+  catch{say("Could not save. Check the rules and your internet.")}
+  $("save").disabled=false;
+};
+</script></body></html>
