@@ -121,7 +121,7 @@ const CATS={top:["Top","मुख्य"],politics:["Politics","राजनी�
 const ICO={top:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",politics:"M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z",world:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",business:"M4 8h16v11H4zM9 8V5h6v3",sports:"M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8",entertainment:"M4 5h16v14H4zM10 9l5 3-5 3z",technology:"M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"};
 let lang="en",cat="top",run=0,rows=[];
 try{lang=localStorage.getItem("cj_lang")||"en"}catch{}
-const pageTitle=document.title;
+let pageTitle=document.title;
 const $=id=>document.getElementById(id), T=(en,hi)=>lang==="hi"?hi:en;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pic=u=>/^(https?:\/\/|data:image\/jpeg;base64,)/.test(u||"")?u:"";
@@ -135,6 +135,7 @@ const card=(n,big,k)=>{
 let own=[];
 const showOwn=()=>{$("own").innerHTML=own.map((n,i)=>card(n,false,"o"+i)).join("");$("ownbox").hidden=searching||!own.length||cat!=="top"};
 function menu(){
+  const sx=$("cats").scrollLeft;
   [["dhome","Home","होम"],["dfind","Search","खोजें"]].forEach(([i,a,b])=>$(i).querySelector("span").textContent=T(a,b));
   document.querySelector('#dock a[href="archive.html"] span').textContent=T("Archive","पुरानी खबरें");
   $("lang").textContent=T("हिन्दी","English");$("h1").textContent=T("CJPTV Special","CJPTV विशेष");$("h2").textContent=T("Latest News","ताज़ा खबरें");
@@ -143,7 +144,7 @@ function menu(){
   $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>link(k,T(...v))).join("");
   $("scats").innerHTML=Object.entries(CATS).map(([k,v])=>link(k,`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>${T(...v)}`)).join("");
   if(cat!=="top")$("h2").textContent=T(...CATS[cat])+T(" News"," समाचार");
-  showOwn();
+  $("cats").scrollLeft=sx;showOwn();
 }
 async function load(quiet){
   if(searching)return;
@@ -156,10 +157,34 @@ async function load(quiet){
     rows=j.results.map(n=>({...n,time:n.pubDate?Date.parse(n.pubDate.replace(" ","T")+"Z"):0}));
     const lead=Math.max(0,rows.findIndex(n=>pic(n.image_url)));
     $("list").innerHTML=card(rows[lead],true,"n"+lead)+rows.map((n,i)=>i===lead?"":card(n,false,"n"+i)).join("");
-    const t=$("tick");t.innerHTML=rows.slice(0,10).map(n=>`<a href="${esc(/^https?:\/\//.test(n.link||"")?n.link:"#story")}" data-k="n${rows.indexOf(n)}">${esc(n.title)}</a>`).join("");
-    t.style.animationDuration=t.scrollWidth/55+"s";
   }catch{if(id===run&&!quiet)$("list").innerHTML=`<p>${T("News could not load. Please try again shortly.","खबरें लोड नहीं हुईं। थोड़ी देर बाद कोशिश करें।")}</p>`}
 }
+let tickRows=[];
+async function loadTick(){
+  const l=lang;
+  try{
+    const r=await fetch(`${API}/news?lang=${l}&category=top`), j=await r.json();
+    if(l!==lang||!r.ok||!j.results?.length)return;
+    tickRows=j.results.slice(0,10).map(n=>({...n,time:n.pubDate?Date.parse(n.pubDate.replace(" ","T")+"Z"):0}));
+    const t=$("tick");t.innerHTML=tickRows.map((n,i)=>`<a href="${esc(/^https?:\/\//.test(n.link||"")?n.link:"#story")}" data-k="t${i}">${esc(n.title)}</a>`).join("");
+    t.style.animationDuration=t.scrollWidth/55+"s";
+  }catch(e){console.warn(e)}
+}
+// change section without reloading the page
+const catOf=path=>{const k=path.split("/").pop().replace(".html","");return CATS[k]?k:"top"};
+function go(c){
+  cat=c;const name=CATS[c][0],url=c==="top"?"/":`/${c}.html`;
+  pageTitle=document.title=c==="top"?"CJPTV News - Latest headlines in Hindi and English":`${name} News in Hindi and English | CJPTV News`;
+  document.querySelector('link[rel="canonical"]').href="https://cjptv.in"+url;
+  if(location.pathname!==url)history.pushState(null,"",url);
+  drawer(false);if($("sbar").hidden){menu();load()}else endSearch();
+  scrollTo({top:0,behavior:"smooth"});
+}
+$("cats").onclick=$("scats").onclick=e=>{
+  const a=e.target.closest("a");
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();go(catOf(a.pathname));
+};
 function open_(n){
   const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
   $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt="" onerror="this.parentNode.remove()"></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
@@ -175,15 +200,15 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-k]")||e.target.closest("article")?.querySelector("[data-k]");
   if(!el)return;
   e.preventDefault();
-  const k=el.dataset.k, n=(k[0]==="o"?own:k[0]==="f"?found:rows)[k.slice(1)];
+  const k=el.dataset.k, n=(k[0]==="o"?own:k[0]==="f"?found:k[0]==="t"?tickRows:rows)[k.slice(1)];
   if(n){history.pushState(null,"","#story");open_(n)}
 });
-addEventListener("popstate",()=>{if(!$("story").hidden)close_()});
+addEventListener("popstate",()=>{if(!$("story").hidden)close_();const c=catOf(location.pathname);if(c!==cat&&location.hash!=="#story")go(c)});
 const drawer=on=>{document.body.classList.toggle("open",on);$("menu").setAttribute("aria-expanded",on)};
 $("menu").onclick=()=>drawer(true);$("shade").onclick=()=>drawer(false);
 addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
 $("x").onclick=()=>drawer(false);
-$("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}if($("sbar").hidden){menu();load()}else endSearch()};
+$("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}if($("sbar").hidden){menu();load()}else endSearch();loadTick()};
 async function fetchOwn(count){
     const mask=["title","body","time","author","tags"].map(f=>"mask.fieldPaths="+f).join("&");
     const r=await fetch(`https://firestore.googleapis.com/v1/projects/cjptv-ai/databases/(default)/documents/articles?pageSize=${count}&orderBy=time%20desc&${mask}`);
@@ -250,9 +275,9 @@ addEventListener("pointerup",()=>{if(!dragged)start=null});
 // ignore the extra click the browser sends after a slide
 d.addEventListener("click",e=>{if(dragged&&e.isTrusted){e.preventDefault();e.stopPropagation();dragged=false}},true)}
 $("dfind").onclick=()=>{if($("sbar").hidden)$("find").click();else $("sq").focus();scrollTo(0,0)};
-$("dhome").onclick=()=>{cat="top";if($("sbar").hidden){menu();load()}else endSearch();scrollTo({top:0,behavior:"smooth"})};
+$("dhome").onclick=()=>go("top");
 new MutationObserver(()=>dock(!$("sbar").hidden)).observe($("sbar"),{attributes:true,attributeFilter:["hidden"]});
-menu();load();loadOwn();setInterval(()=>{if(!document.hidden)loadOwn()},600000);setInterval(()=>{if(!document.hidden)load(true)},600000);
+menu();load();loadTick();loadOwn();setInterval(()=>{if(!document.hidden)loadOwn()},600000);setInterval(()=>{if(!document.hidden)load(true)},600000);setInterval(()=>{if(!document.hidden)loadTick()},600000);
 const q=new URLSearchParams(location.search), shared=q.get("id")?"id="+encodeURIComponent(q.get("id")):q.get("s")?"s="+encodeURIComponent(q.get("s")):"";
 if(shared)fetch(`${API}/share?${shared}&json=1`).then(r=>r.json()).then(n=>open_({...n,id:q.get("id"),share:q.get("s")})).catch(()=>{});
 </script>
