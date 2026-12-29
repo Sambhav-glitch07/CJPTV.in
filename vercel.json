@@ -1,6 +1,23 @@
+
 {
   "rewrites": [
-    { "source": "/share", "destination": "https://cjptv-backendv3.vercel.app/api/share" },
-    { "source": "/news-sitemap.xml", "destination": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1" }
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "admin.cjptv.in"
+        }
+      ],
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/share",
+      "destination": "https://cjptv-backendv3.vercel.app/api/share"
+    },
+    {
+      "source": "/news-sitemap.xml",
+      "destination": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1"
+    }
   ]
 }
