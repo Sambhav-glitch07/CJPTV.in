@@ -1,14 +1,15 @@
+
 {
   "rewrites": [
     {
       "source": "/",
+      "destination": "/admin.html",
       "has": [
         {
           "type": "host",
           "value": "admin.cjptv.in"
         }
-      ],
-      "destination": "/admin.html"
+      ]
     },
     {
       "source": "/share",
