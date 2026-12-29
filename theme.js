@@ -27,6 +27,8 @@ ${L} article img[src$="logo.png"]{background:#14110f;object-fit:contain}${L} .sp
 ${L} h3::after{background:linear-gradient(90deg,#ff8000 33%,#cfc3b8 33% 66%,#12a50c 66%)}
 ${L} .ask-ai{background:linear-gradient(#fff,#fff) padding-box,conic-gradient(from var(--ai-angle),#ff8000,#ffc58a,#12a50c,#ff8000) border-box;color:#1d1613;box-shadow:0 8px 24px #3a1f0a26}
 ${L} .ask-ai svg{background:#14110f;border-radius:50%}
+/* text on the black header and side menu stays white */
+${L} header,${L} .sh{color:#fff}${L} header small,${L} .sh small{color:#d8cfc8}
 /* bottom bar */
 ${L} #dock{background:#fffffff0;border-color:#e2d6ca;box-shadow:0 10px 30px #3a1f0a26}${L} #dock>*{color:#5c5049}${L} #dock>.on{color:#140a00}
 /* AI page (its top bar stays dark so the logo shows) */
