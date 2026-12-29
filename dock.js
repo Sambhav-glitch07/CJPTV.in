@@ -12,7 +12,7 @@
     ["editorial.html", "Policy", "M6 3h9l4 4v14H6zM9 12h7M9 16h7"],
     ["https://instagram.com/realcjptv.in", "Instagram", "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M17 7h.01"]
   ];
-  const home = page === "" || page === "index.html";
+  const home = /^((index|politics|world|business|sports|entertainment|technology)\.html)?$/.test(page);
   const current = home ? 0 : Math.max(-1, items.findIndex(i => i[0] === page));
   const css = document.createElement("style");
   css.textContent = `#cjdock,#dock{display:none!important}.cjlogo{display:inline-block}.cjlogo img{display:block;width:104px!important;height:46px!important;object-fit:cover;margin:0!important;border-radius:0!important}
