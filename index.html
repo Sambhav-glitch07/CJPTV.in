@@ -57,7 +57,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .ask-ai svg{width:48px;height:48px;fill:initial;stroke:none}.ask-ai:active{transform:scale(.96)}
 @keyframes ai-flow{to{--ai-angle:360deg}}@keyframes ai-breathe{0%,100%{opacity:.3}50%{opacity:.75}}
 footer{padding-bottom:100px}
-#sponsor{display:block;max-width:720px;margin:16px auto 0}#sponsor img{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:16px;background:#181110;border:1px solid #281c19}
+.sponsor{display:block;width:100%;max-width:720px;margin:16px auto 0;grid-column:1/-1}.sponsor img{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:16px;background:#181110;border:1px solid #281c19}
 #find{width:38px;height:38px;flex:none;padding:0;border-radius:50%;background:#ffffff1f;display:grid;place-items:center}#find svg{width:20px;height:20px;stroke:#fff}
 #sbar{display:flex;gap:8px;padding:10px 16px}#sq{flex:1;min-width:0;padding:11px 16px;border-radius:22px;border:1px solid #f8501c;background:#1b1311;color:inherit;font:16px Inter,"Noto Sans Devanagari",sans-serif}#sq::-webkit-search-cancel-button{display:none}#sclose{width:42px;padding:0;background:#221816;color:#fff;font-size:22px}
 @media (max-width:420px){header{gap:7px;padding:12px 10px}.brand{min-width:0;font-size:0}header img{width:88px;height:40px}.brand small{display:none}header .btn,#lang{padding:8px 11px;white-space:nowrap}}
@@ -98,7 +98,7 @@ article>a{display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start}articl
 <div class="top"><header><button id="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="find" aria-label="Search news" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4.5 4.5"/></svg></button><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
 <form id="sbar" role="search" hidden><input id="sq" type="search" maxlength="80" autocomplete="off"><button type="button" id="sclose" aria-label="Close search">×</button></form>
 <div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"></nav></div>
-<main class="wrap"><a id="sponsor" target="_blank" rel="sponsored noopener" hidden><small></small><img alt=""></a><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
+<main class="wrap"><a id="sponsor" class="sponsor" target="_blank" rel="sponsored noopener" hidden><small></small><img alt=""></a><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
 <section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
 <footer><p>CJPTV is an independent news platform. It is not associated with anyone in CJP. It is fully developed and owned by Sambhav Gupta.</p>Headlines and summaries belong to their publishers. News via Currents API.<br><a href="archive.html">Archive</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="editorial.html">Editorial policy</a></footer>
 <div id="story" hidden></div>
@@ -254,8 +254,15 @@ import {getFirestore,collection,getDocs,query,orderBy,limit} from "https://www.g
 try{
   const snap=await getDocs(query(collection(getFirestore(auth.app),"sponsors"),orderBy("time","desc"),limit(20)));
   const live=snap.docs.map(d=>d.data()).filter(a=>(!a.until||Date.now()<=a.until)&&/^https:\/\//.test(a.link||"")&&/^data:image\/jpeg;base64,/.test(a.image||""));
-  if(live.length){const a=live[Math.floor(Math.random()*live.length)],el=document.getElementById("sponsor");
-    el.href=a.link;el.querySelector("small").textContent="Sponsored · "+a.name;el.querySelector("img").src=a.image;el.querySelector("img").alt=a.name;el.hidden=false}
+  // up to three different ads: one at the top, the others between the news as you scroll
+  for(let i=live.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[live[i],live[j]]=[live[j],live[i]]}
+  const fill=(el,a)=>{el.href=a.link;el.querySelector("small").textContent="Sponsored · "+a.name;el.querySelector("img").src=a.image;el.querySelector("img").alt=a.name;el.hidden=false};
+  const top=document.getElementById("sponsor"),list=document.getElementById("list");
+  if(live[0])fill(top,live[0]);
+  const inside=live.slice(1,3).map(a=>{const el=top.cloneNode(true);el.removeAttribute("id");fill(el,a);return el});
+  const place=()=>{const cards=list.querySelectorAll("article");
+    inside.forEach((el,i)=>{const after=cards[[2,7][i]];if(after&&!el.isConnected)after.after(el)})};
+  new MutationObserver(place).observe(list,{childList:true});place();
 }catch(e){console.warn(e)}
 </script>
 <script>if(location.hash==="#search"){history.replaceState(null,"",location.pathname);document.getElementById("dfind").click()}</script>
