@@ -100,3 +100,52 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
   }
   addEventListener("pageshow", apply); // keeps the choice right after pressing Back
 })();
+
+// Visitor counter: total visitors (one per browser) and visitors seen in the last 5 minutes.
+// Needs the "stats" and "live" Firestore rules.
+(() => {
+  if (/admin/.test(location.pathname)) return; // don't count the newsroom
+  const DB = "projects/cjptv-ai/databases/(default)/documents";
+  const call = async (path, body) => {
+    const r = await fetch(`https://firestore.googleapis.com/v1/${DB}${path}`, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+    if (!r.ok) throw Error(r.status);
+    return r.json();
+  };
+  const read = k => { try { return localStorage.getItem(k) } catch { return null } };
+  const keep = (k, v) => { try { localStorage.setItem(k, v); return true } catch { return false } };
+  let box;
+  async function update() {
+    try {
+      let id = read("cj_visitor");
+      if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); keep("cj_visitor", id) }
+      // tell the database "I am here now"
+      await call(":commit", { writes: [{ update: { name: `${DB}/live/${id}`, fields: {} }, updateTransforms: [{ fieldPath: "time", setToServerValue: "REQUEST_TIME" }] }] });
+      if (!read("cj_counted") && keep("cj_counted", "1")) // count each browser once
+        await call(":commit", { writes: [{ transform: { document: `${DB}/stats/visitors`, fieldTransforms: [{ fieldPath: "total", increment: { integerValue: "1" } }] } }] })
+          .catch(e => { try { localStorage.removeItem("cj_counted") } catch {} throw e });
+      if (!box) return;
+      const [doc, count] = await Promise.all([call("/stats/visitors"), call(":runAggregationQuery", { structuredAggregationQuery: {
+        structuredQuery: { from: [{ collectionId: "live" }], where: { fieldFilter: { field: { fieldPath: "time" }, op: "GREATER_THAN", value: { timestampValue: new Date(Date.now() - 300000).toISOString() } } } },
+        aggregations: [{ alias: "n", count: {} }] } })]);
+      const live = Math.max(1, Number(count[0].result.aggregateFields.n.integerValue));
+      box.querySelector(".live b").textContent = live.toLocaleString("en-IN");
+      box.querySelector(".all b").textContent = Number(doc.fields.total.integerValue).toLocaleString("en-IN");
+      box.hidden = false;
+    } catch (e) { console.warn("Visitor count:", e.message) }
+  }
+  addEventListener("DOMContentLoaded", () => {
+    if (!document.querySelector(".input-area")) { // the AI chat page is counted but shows no box
+      const style = document.createElement("style");
+      style.textContent = `#visitors{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:22px auto 4px;font:13px system-ui,sans-serif}#visitors[hidden]{display:none}
+#visitors span{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid #8886;border-radius:22px}#visitors b{font-size:15px}
+#visitors i{width:8px;height:8px;border-radius:50%;background:#12a50c;box-shadow:0 0 8px #12a50c}`;
+      document.head.append(style);
+      box = document.createElement("div");
+      box.id = "visitors"; box.hidden = true;
+      box.innerHTML = '<span class="live"><i></i><b></b> live now</span><span class="all"><b></b> total visitors</span>';
+      (document.querySelector("footer") || document.body).append(box);
+    }
+    update();
+    setInterval(() => { if (!document.hidden) update() }, 120000);
+  });
+})();
