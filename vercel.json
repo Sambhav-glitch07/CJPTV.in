@@ -1,23 +1,26 @@
 
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/",
-      "destination": "/admin.html",
+      "src": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "admin.cjptv.in"
         }
-      ]
+      ],
+      "dest": "/admin.html"
     },
     {
-      "source": "/share",
-      "destination": "https://cjptv-backendv3.vercel.app/api/share"
+      "handle": "filesystem"
     },
     {
-      "source": "/news-sitemap.xml",
-      "destination": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1"
+      "src": "/share",
+      "dest": "https://cjptv-backendv3.vercel.app/api/share"
+    },
+    {
+      "src": "/news-sitemap.xml",
+      "dest": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1"
     }
   ]
 }
