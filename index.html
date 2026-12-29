@@ -17,8 +17,8 @@ header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:lin
 button,.btn{border:0;border-radius:22px;padding:9px 15px;font:600 14px Inter,"Noto Sans Devanagari",sans-serif;cursor:pointer;background:#fff;color:#a30d07}
 .tick{display:flex;background:#1b1311;overflow:hidden;white-space:nowrap;font-size:14px}.tick strong{background:#d40f06;padding:9px 12px;z-index:1}
 #tick{display:inline-block;padding:9px 0 9px 100vw;animation:run linear infinite}#tick a{margin-right:48px}@keyframes run{to{transform:translateX(-100%)}}.tick:active #tick,.tick:hover #tick{animation-play-state:paused}
-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid #2a1d1a;scrollbar-width:none}nav button{background:#221816;color:#e9dcd7;white-space:nowrap}nav button.on{background:#f8501c;color:#fff}
-.wrap{max-width:1100px;margin:auto;padding:0 14px}h3{margin:22px 0 12px;padding-left:10px;border-left:5px solid #f8501c;font-size:19px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid #2a1d1a;scrollbar-width:none}#cats a{background:#221816;color:#e9dcd7;white-space:nowrap}#cats .on{background:#f8501c;color:#fff}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}:is(h3,h1.sec){margin:22px 0 12px;padding-left:10px;border-left:5px solid #f8501c;font-size:19px}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 article{display:flex;gap:12px;background:#181110;border:1px solid #281c19;border-radius:16px;padding:10px;cursor:pointer;transition:transform .15s}article:hover{transform:translateY(-3px)}
 article img{width:112px;height:86px;flex:none;object-fit:cover;border-radius:10px}h2{font-size:15px;margin:0 0 6px;font-weight:600}small{color:#ab9791;font-size:12px}
@@ -39,8 +39,8 @@ article:hover,article:active{transform:translateY(-5px);border-color:#f8501c;box
 article:nth-child(2){animation-delay:.07s}article:nth-child(3){animation-delay:.14s}article:nth-child(4){animation-delay:.21s}article:nth-child(5){animation-delay:.28s}article:nth-child(n+6){animation-delay:.35s}
 .big img{animation:zoom 12s ease-in-out infinite alternate}@keyframes zoom{to{transform:scale(1.12)}}
 .big::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 40%,#fff3 50%,#0000 60%);translate:-100% 0;animation:shine 5s infinite;pointer-events:none}@keyframes shine{60%,100%{translate:100% 0}}
-h3{border:0;padding:0}h3::after{content:"";display:block;width:56px;height:4px;margin-top:6px;border-radius:4px;background:linear-gradient(90deg,#f8501c,#d4066b);animation:grow 2s ease-in-out infinite alternate}@keyframes grow{to{width:130px}}
-nav button.on{box-shadow:0 0 16px #f8501c}button:active,.btn:active{transform:scale(.93)}
+:is(h3,h1.sec){border:0;padding:0}:is(h3,h1.sec)::after{content:"";display:block;width:56px;height:4px;margin-top:6px;border-radius:4px;background:linear-gradient(90deg,#f8501c,#d4066b);animation:grow 2s ease-in-out infinite alternate}@keyframes grow{to{width:130px}}
+#cats .on{box-shadow:0 0 16px #f8501c}button:active,.btn:active{transform:scale(.93)}
 #story{animation:slide .35s ease both}@keyframes slide{from{opacity:0;translate:0 40px}}
 #menu{width:40px;height:40px;padding:0;border-radius:50%;background:#ffffff1f;display:grid;place-items:center}#menu svg{width:22px;height:22px}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#menu svg{stroke:#fff}
@@ -50,7 +50,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .sh{display:flex;align-items:center;gap:12px;padding:24px 18px;background:linear-gradient(135deg,#8f0b06,#f8501c)}.sh img{width:104px;height:46px;flex:none;object-fit:cover}.sh b{flex:1;font-size:19px}.sh small{display:block;color:#fff;opacity:.8;font-weight:400}
 #x{width:34px;height:34px;padding:0;border-radius:50%;background:#0003;color:#fff;font-size:22px;line-height:1}
 .lab{margin:20px 20px 10px;font-size:11px;letter-spacing:.14em;color:#8f7b75}
-#scats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}#scats button{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:16px;background:#211715;color:#f1e7e3;border:1px solid #33231f;text-align:left}#scats button.on{background:linear-gradient(135deg,#d40f06,#f8501c);border-color:transparent}#scats svg{width:22px;height:22px}
+#scats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}#scats a{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:14px;border-radius:16px;background:#211715;color:#f1e7e3;border:1px solid #33231f;text-align:left}#scats a.on{background:linear-gradient(135deg,#d40f06,#f8501c);border-color:transparent}#scats svg{width:22px;height:22px}
 .links{padding:0 16px 30px}.links a{display:flex;justify-content:space-between;padding:14px 6px;border-bottom:1px solid #2a1d1a;font-size:15px}.links a::after{content:"";width:7px;height:7px;margin-top:8px;border-radius:50%;background:#f8501c}
 @property --ai-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
 .ask-ai{position:fixed;right:14px;bottom:18px;z-index:6;isolation:isolate;display:flex;align-items:center;gap:6px;height:56px;padding:0 22px 0 6px;border-radius:50px;border:1.5px solid transparent;background:linear-gradient(#131016,#131016) padding-box,conic-gradient(from var(--ai-angle),#4c8dff,#9b72ff,#e2708f,#f2c98a,#4c8dff) border-box;color:#f7f4ff;font-weight:600;font-size:14px;animation:ai-flow 6s linear infinite}
@@ -82,10 +82,10 @@ header img{filter:drop-shadow(0 0 10px #ffffff55)}header button,header .btn{back
 /* One theme: warm black with the logo's orange, white and green */
 html,.top,#story{background:#070606}#side{background:#0c0a09}body::before{background:#ff8000;opacity:.13}body::after{background:#12a50c;opacity:.1}
 article,.sk,#sq,.tick{background:#14110f}article{border-color:#2b251f}article:hover,article:active{border-color:#ff8000;box-shadow:0 12px 32px #ff800040}
-small,footer,.lab{color:#b5aaa0}nav,.links a{border-color:#2b251f}nav button,#scats button,#sclose{background:#1c1815;color:#f4efea;border-color:#2f2822}
-nav button.on,#scats button.on,#dock::before,.tick strong{background:#ff8000;color:#140a00}nav button.on{box-shadow:0 0 14px #ff800080}
+small,footer,.lab{color:#b5aaa0}nav,.links a{border-color:#2b251f}#cats a,#scats a,#sclose{background:#1c1815;color:#f4efea;border-color:#2f2822}
+#cats .on,#scats a.on,#dock::before,.tick strong{background:#ff8000;color:#140a00}#cats .on{box-shadow:0 0 14px #ff800080}
 @keyframes blink{50%{background:#ffa13d}}#dock{background:#14110fee;border-color:#2f2822}#dock::before{box-shadow:0 0 16px #ff800070}#dock .on{color:#140a00}
-h3::after{background:linear-gradient(90deg,#ff8000 33%,#fff 33% 66%,#12a50c 66%)}
+:is(h3,h1.sec)::after{background:linear-gradient(90deg,#ff8000 33%,#fff 33% 66%,#12a50c 66%)}
 #sq{border-color:#ff8000}.links a::after{background:#ff8000}.btn,#back{background:#f4efea;color:#140a00}header .btn{background:#ff8000;color:#140a00}
 @media (hover:hover){#dock>.on:hover{color:#140a00}}
 /* Floating Ask AI button in the theme colours */
@@ -95,10 +95,13 @@ h3::after{background:linear-gradient(90deg,#ff8000 33%,#fff 33% 66%,#12a50c 66%)
 @media (max-width:700px){.ask-ai{right:14px;bottom:calc(88px + env(safe-area-inset-bottom))}footer{padding-bottom:170px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 article>a{display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start}article.big>a{display:block}
-</style></head><body>
-<div class="top"><header><button id="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button><img src="assets/logo.png" alt=""><div class="brand">CJPTV News<small id="date"></small></div><button id="find" aria-label="Search news" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4.5 4.5"/></svg></button><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
+#cats a{border-radius:22px;padding:9px 15px;font-weight:600;font-size:14px}h1.brand{margin:0}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CJPTV News","alternateName":"CJPTV","url":"https://cjptv.in/"}</script>
+</head><body>
+<div class="top"><header><button id="menu" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg></button><img src="assets/logo.png" alt="CJPTV News"><h1 class="brand">CJPTV News<small id="date"></small></h1><button id="find" aria-label="Search news" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4.5 4.5"/></svg></button><button id="lang">हिन्दी</button><a class="btn" href="ai.html">Ask AI</a></header>
 <form id="sbar" role="search" hidden><input id="sq" type="search" maxlength="80" autocomplete="off"><button type="button" id="sclose" aria-label="Close search">×</button></form>
-<div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"></nav></div>
+<div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"><a href="/" class="on">Top</a><a href="/politics.html">Politics</a><a href="/world.html">World</a><a href="/business.html">Business</a><a href="/sports.html">Sports</a><a href="/entertainment.html">Entertainment</a><a href="/technology.html">Tech</a></nav></div>
 <main class="wrap"><a id="sponsor" class="sponsor" target="_blank" rel="sponsored noopener" hidden><small></small><img alt=""></a><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
 <section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
 <footer><p>CJPTV is an independent news platform. It is not associated with anyone in CJP. It is fully developed and owned by Sambhav Gupta.</p>Headlines and summaries belong to their publishers. News via Currents API.<br><a href="archive.html">Archive</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="editorial.html">Editorial policy</a></footer>
@@ -111,13 +114,14 @@ article>a{display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start}articl
 <a class="ask-ai" href="ai.html" aria-label="Ask CJPTV AI"><svg viewBox="8 8 84 84" aria-hidden="true"><defs><linearGradient id="o1" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff8000"/><stop offset="1" stop-color="#ffb257"/></linearGradient><linearGradient id="o2" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#2fd127"/><stop offset="1" stop-color="#0f8a0a"/></linearGradient><linearGradient id="o3" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#ffc58a"/></linearGradient></defs><path fill="url(#o1)" opacity=".88" style="mix-blend-mode:screen" d="M14 50C28 18 44 24 56 42S76 56 86 50C72 66 58 68 44 56S24 46 14 50Z"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M14 50C28 18 44 24 56 42S76 56 86 50C72 66 58 68 44 56S24 46 14 50Z;M14 50C30 50 51 37 63 37S70 50 86 50C70 50 75 60 63 60S30 50 14 50Z;M14 50C30 50 26 25 38 25S70 50 86 50C70 50 50 62 38 62S30 50 14 50Z;M14 50C30 50 52 22 64 22S70 50 86 50C70 50 76 66 64 66S30 50 14 50Z;M14 50C30 50 27 22 39 22S70 50 86 50C70 50 51 62 39 62S30 50 14 50Z;M14 50C26 66 37 56 58 57S75 28 86 50C66 30 57 45 39 33S26 56 14 50Z;M14 50C28 18 44 24 56 42S76 56 86 50C72 66 58 68 44 56S24 46 14 50Z"/></path><path fill="url(#o2)" opacity=".88" style="mix-blend-mode:screen" d="M14 50C30 46 40 36 56 52S74 46 86 50C76 72 62 86 46 72S26 54 14 50Z"><animate attributeName="d" dur="11s" repeatCount="indefinite" values="M14 50C30 46 40 36 56 52S74 46 86 50C76 72 62 86 46 72S26 54 14 50Z;M14 50C30 50 24 38 36 38S70 50 86 50C70 50 48 67 36 67S30 50 14 50Z;M14 50C30 50 49 26 61 26S70 50 86 50C70 50 73 69 61 69S30 50 14 50Z;M14 50C30 50 36 21 48 21S70 50 86 50C70 50 60 58 48 58S30 50 14 50Z;M14 50C30 50 30 30 42 30S70 50 86 50C70 50 54 65 42 65S30 50 14 50Z;M14 50C30 30 47 17 52 35S73 71 86 50C74 78 62 64 48 61S29 21 14 50Z;M14 50C30 46 40 36 56 52S74 46 86 50C76 72 62 86 46 72S26 54 14 50Z"/></path><path fill="url(#o3)" opacity=".88" style="mix-blend-mode:screen" d="M14 50C32 44 46 30 62 36S78 48 86 50C74 52 66 62 52 58S30 52 14 50Z"><animate attributeName="d" dur="13s" repeatCount="indefinite" values="M14 50C32 44 46 30 62 36S78 48 86 50C74 52 66 62 52 58S30 52 14 50Z;M14 50C30 50 42 33 54 33S70 50 86 50C70 50 66 59 54 59S30 50 14 50Z;M14 50C30 50 26 24 38 24S70 50 86 50C70 50 50 66 38 66S30 50 14 50Z;M14 50C30 50 45 21 57 21S70 50 86 50C70 50 69 63 57 63S30 50 14 50Z;M14 50C30 50 25 26 37 26S70 50 86 50C70 50 49 64 37 64S30 50 14 50Z;M14 50C25 18 40 16 61 26S80 65 86 50C68 62 56 84 45 61S21 34 14 50Z;M14 50C32 44 46 30 62 36S78 48 86 50C74 52 66 62 52 58S30 52 14 50Z"/></path><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M16 50C34 36 46 68 84 49"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M16 50C34 36 46 68 84 49;M16 50C50 39 74 61 84 50;M16 50C24 72 48 28 84 50;M16 50C51 75 75 25 84 50;M16 50C25 25 49 75 84 50;M16 50C34 36 46 68 84 49"/></path></svg>Ask CJPTV AI</a>
 <script>if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelector(".ask-ai svg").pauseAnimations()</script>
 <div id="shade"></div>
-<aside id="side"><div class="sh"><img src="assets/logo.png" alt=""><b>CJPTV News<small>cjptv.in</small></b><button id="x" aria-label="Close menu">×</button></div><div class="lab">SECTIONS</div><div id="scats"></div><div class="lab">MORE</div><div class="links"><a href="ai.html">CJPTV AI</a><a href="archive.html">News archive</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="editorial.html">Editorial policy</a><a href="https://instagram.com/realcjptv.in" target="_blank" rel="noopener">Instagram</a></div></aside>
+<aside id="side"><div class="sh"><img src="assets/logo.png" alt=""><b>CJPTV News<small>cjptv.in</small></b><button id="x" aria-label="Close menu">×</button></div><div class="lab">SECTIONS</div><div id="scats"><a href="/" class="on">Top</a><a href="/politics.html">Politics</a><a href="/world.html">World</a><a href="/business.html">Business</a><a href="/sports.html">Sports</a><a href="/entertainment.html">Entertainment</a><a href="/technology.html">Tech</a></div><div class="lab">MORE</div><div class="links"><a href="ai.html">CJPTV AI</a><a href="archive.html">News archive</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="editorial.html">Editorial policy</a><a href="https://instagram.com/realcjptv.in" target="_blank" rel="noopener">Instagram</a></div></aside>
 <script>
 const API="https://cjptv-backendv3.vercel.app/api";
 const CATS={top:["Top","मुख्य"],politics:["Politics","राजनीति"],world:["World","दुनिया"],business:["Business","व्यापार"],sports:["Sports","खेल"],entertainment:["Entertainment","मनोरंजन"],technology:["Tech","तकनीक"]};
 const ICO={top:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",politics:"M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M3 10l9-6 9 6z",world:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",business:"M4 8h16v11H4zM9 8V5h6v3",sports:"M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8",entertainment:"M4 5h16v14H4zM10 9l5 3-5 3z",technology:"M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"};
 let lang="en",cat="top",run=0,rows=[];
 try{lang=localStorage.getItem("cj_lang")||"en"}catch{}
+const pageTitle=document.title;
 const $=id=>document.getElementById(id), T=(en,hi)=>lang==="hi"?hi:en;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pic=u=>/^(https?:\/\/|data:image\/jpeg;base64,)/.test(u||"")?u:"";
@@ -135,7 +139,11 @@ function menu(){
   document.querySelector('#dock a[href="archive.html"] span').textContent=T("Archive","पुरानी खबरें");
   $("lang").textContent=T("हिन्दी","English");$("h1").textContent=T("CJPTV Special","CJPTV विशेष");$("h2").textContent=T("Latest News","ताज़ा खबरें");
   $("date").textContent=new Date().toLocaleDateString(T("en-IN","hi-IN"),{weekday:"long",day:"numeric",month:"long"});
-  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}">${T(...v)}</button>`).join("");$("scats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}" class="${k===cat?"on":""}"><svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>${T(...v)}</button>`).join("");showOwn();
+  const link=(k,inner)=>`<a href="${k==="top"?"/":"/"+k+".html"}" class="${k===cat?"on":""}">${inner}</a>`;
+  $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>link(k,T(...v))).join("");
+  $("scats").innerHTML=Object.entries(CATS).map(([k,v])=>link(k,`<svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg>${T(...v)}`)).join("");
+  if(cat!=="top")$("h2").textContent=T(...CATS[cat])+T(" News"," समाचार");
+  showOwn();
 }
 async function load(quiet){
   if(searching)return;
@@ -161,7 +169,7 @@ function open_(n){
   if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url+(n.tags?"\n"+n.tags:"")),"_blank");
     $("share").onclick=()=>navigator.share?navigator.share({title:n.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>$("share").textContent=T("Link copied","लिंक कॉपी हुआ"))}
 }
-function close_(){$("story").hidden=true;document.body.style.overflow="";document.title="CJPTV News";history.replaceState(null,"",location.pathname)}
+function close_(){$("story").hidden=true;document.body.style.overflow="";document.title=pageTitle;history.replaceState(null,"",location.pathname)}
 document.addEventListener("click",e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const el=e.target.closest("[data-k]")||e.target.closest("article")?.querySelector("[data-k]");
@@ -175,7 +183,6 @@ const drawer=on=>{document.body.classList.toggle("open",on);$("menu").setAttribu
 $("menu").onclick=()=>drawer(true);$("shade").onclick=()=>drawer(false);
 addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
 $("x").onclick=()=>drawer(false);
-$("cats").onclick=$("scats").onclick=e=>{const c=e.target.closest("[data-c]")?.dataset.c;if(c){cat=c;drawer(false);if($("sbar").hidden){menu();load()}else endSearch();scrollTo({top:0,behavior:"smooth"})}};
 $("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}if($("sbar").hidden){menu();load()}else endSearch()};
 async function fetchOwn(count){
     const mask=["title","body","time","author","tags"].map(f=>"mask.fieldPaths="+f).join("&");
