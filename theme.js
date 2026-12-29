@@ -101,8 +101,8 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
   addEventListener("pageshow", apply); // keeps the choice right after pressing Back
 })();
 
-// Visitor counter: total visitors (one per browser) and visitors seen in the last 5 minutes.
-// Needs the "stats" and "live" Firestore rules.
+// Live visitor counter: browsers that have had the site open in the last 150 seconds.
+// Needs the "live" Firestore rule.
 (() => {
   if (/admin/.test(location.pathname)) return; // don't count the newsroom
   const DB = "projects/cjptv-ai/databases/(default)/documents";
@@ -119,17 +119,13 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
       let id = read("cj_visitor");
       if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); keep("cj_visitor", id) }
       // tell the database "I am here now"
-      await call(":commit", { writes: [{ update: { name: `${DB}/live/${id}`, fields: {} }, updateTransforms: [{ fieldPath: "time", setToServerValue: "REQUEST_TIME" }] }] });
-      if (!read("cj_counted") && keep("cj_counted", "1")) // count each browser once
-        await call(":commit", { writes: [{ transform: { document: `${DB}/stats/visitors`, fieldTransforms: [{ fieldPath: "total", increment: { integerValue: "1" } }] } }] })
-          .catch(e => { try { localStorage.removeItem("cj_counted") } catch {} throw e });
+      const { commitTime } = await call(":commit", { writes: [{ update: { name: `${DB}/live/${id}`, fields: {} }, updateTransforms: [{ fieldPath: "time", setToServerValue: "REQUEST_TIME" }] }] });
       if (!box) return;
-      const [doc, count] = await Promise.all([call("/stats/visitors"), call(":runAggregationQuery", { structuredAggregationQuery: {
-        structuredQuery: { from: [{ collectionId: "live" }], where: { fieldFilter: { field: { fieldPath: "time" }, op: "GREATER_THAN", value: { timestampValue: new Date(Date.now() - 300000).toISOString() } } } },
-        aggregations: [{ alias: "n", count: {} }] } })]);
+      const count = await call(":runAggregationQuery", { structuredAggregationQuery: {
+        structuredQuery: { from: [{ collectionId: "live" }], where: { fieldFilter: { field: { fieldPath: "time" }, op: "GREATER_THAN", value: { timestampValue: new Date(Date.parse(commitTime) - 150000).toISOString() } } } },
+        aggregations: [{ alias: "n", count: {} }] } });
       const live = Math.max(1, Number(count[0].result.aggregateFields.n.integerValue));
       box.querySelector(".live b").textContent = live.toLocaleString("en-IN");
-      box.querySelector(".all b").textContent = Number(doc.fields.total.integerValue).toLocaleString("en-IN");
       box.hidden = false;
     } catch (e) { console.warn("Visitor count:", e.message) }
   }
@@ -142,10 +138,11 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
       document.head.append(style);
       box = document.createElement("div");
       box.id = "visitors"; box.hidden = true;
-      box.innerHTML = '<span class="live"><i></i><b></b> live now</span><span class="all"><b></b> total visitors</span>';
+      box.innerHTML = '<span class="live"><i></i><b></b> live now</span>';
       (document.querySelector("footer") || document.body).append(box);
     }
     update();
-    setInterval(() => { if (!document.hidden) update() }, 120000);
+    setInterval(() => { if (!document.hidden) update() }, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) update() });
   });
 })();
