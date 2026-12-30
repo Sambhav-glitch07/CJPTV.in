@@ -1,6 +1,6 @@
 {
   "routes": [
-    { "src": "/ai.html/", "status": 308, "headers": { "Location": "https://ai.cjptv.in/" } },
+    { "src": "/ai.html", "status": 308, "headers": { "Location": "https://ai.cjptv.in/" } },
     { "src": "/about.html", "status": 308, "headers": { "Location": "https://about.cjptv.in/" } },
     { "src": "/contact.html", "status": 308, "headers": { "Location": "https://contact.cjptv.in/" } },
     { "src": "/editorial.html", "status": 308, "headers": { "Location": "https://editorial.cjptv.in/" } },
@@ -12,6 +12,7 @@
     { "src": "/sports.html", "status": 308, "headers": { "Location": "https://sports.cjptv.in/" } },
     { "src": "/entertainment.html", "status": 308, "headers": { "Location": "https://entertainment.cjptv.in/" } },
     { "src": "/technology.html", "status": 308, "headers": { "Location": "https://technology.cjptv.in/" } },
+    { "src": "/owner.png", "status": 308, "headers": { "Location": "https://owner.cjptv.in/" } },
     { "src": "/", "has": [{ "type": "host", "value": "ai.cjptv.in" }], "dest": "/ai.html" },
     { "src": "/", "has": [{ "type": "host", "value": "about.cjptv.in" }], "dest": "/about.html" },
     { "src": "/", "has": [{ "type": "host", "value": "contact.cjptv.in" }], "dest": "/contact.html" },
@@ -24,6 +25,7 @@
     { "src": "/", "has": [{ "type": "host", "value": "sports.cjptv.in" }], "dest": "/sports.html" },
     { "src": "/", "has": [{ "type": "host", "value": "entertainment.cjptv.in" }], "dest": "/entertainment.html" },
     { "src": "/", "has": [{ "type": "host", "value": "technology.cjptv.in" }], "dest": "/technology.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "owner.cjptv.in" }], "dest": "/owner.png" },
     { "handle": "filesystem" },
     { "src": "/share", "dest": "https://cjptv-backendv3.vercel.app/api/share" },
     { "src": "/news-sitemap.xml", "dest": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1" }
