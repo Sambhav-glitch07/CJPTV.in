@@ -159,21 +159,28 @@ async function load(quiet){
   }catch{if(id===run&&!quiet)$("list").innerHTML=`<p>${T("News could not load. Please try again shortly.","खबरें लोड नहीं हुईं। थोड़ी देर बाद कोशिश करें।")}</p>`}
 }
 let tickRows=[];
+function showTick(at){
+  const t=$("tick");t.innerHTML=tickRows.map((n,i)=>`<a href="${esc(/^https?:\/\//.test(n.link||"")?n.link:"#story")}" data-k="t${i}">${esc(n.title)}</a>`).join("");
+  t.style.animationDuration=t.scrollWidth/55+"s";
+  if(at)t.style.animationDelay=-at+"ms";else t.style.animationDelay="";
+}
 async function loadTick(){
   const l=lang;
   try{
     const r=await fetch(`${API}/news?lang=${l}&category=top`), j=await r.json();
     if(l!==lang||!r.ok||!j.results?.length)return;
     tickRows=j.results.slice(0,10).map(n=>({...n,time:n.pubDate?Date.parse(n.pubDate.replace(" ","T")+"Z"):0}));
-    const t=$("tick");t.innerHTML=tickRows.map((n,i)=>`<a href="${esc(/^https?:\/\//.test(n.link||"")?n.link:"#story")}" data-k="t${i}">${esc(n.title)}</a>`).join("");
-    t.style.animationDuration=t.scrollWidth/55+"s";
+    showTick();
   }catch(e){console.warn(e)}
 }
 // change section without reloading the page
 const catURL=c=>c==="top"?"https://cjptv.in/":`https://${c}.cjptv.in/`;
 // each section has its own subdomain; carry the slider position and language across
 function go(c){
-  location.href=`${catURL(c)}#x=${Math.round($("cats").scrollLeft)}&l=${lang}`;
+  const run_=$("tick").getAnimations()[0];
+  // position includes any offset carried in from the last section
+  const at=run_?Math.round(run_.currentTime-run_.effect.getTiming().delay):0;
+  location.href=`${catURL(c)}#x=${Math.round($("cats").scrollLeft)}&l=${lang}&a=${at}&t=${encodeURIComponent(JSON.stringify(tickRows))}`;
 }
 $("cats").onclick=$("scats").onclick=e=>{
   const c=e.target.closest("[data-c]")?.dataset.c;
@@ -273,9 +280,13 @@ d.addEventListener("click",e=>{if(dragged&&e.isTrusted){e.preventDefault();e.sto
 $("dfind").onclick=()=>{if($("sbar").hidden)$("find").click();else $("sq").focus();scrollTo(0,0)};
 $("dhome").onclick=()=>go("top");
 new MutationObserver(()=>dock(!$("sbar").hidden)).observe($("sbar"),{attributes:true,attributeFilter:["hidden"]});
-const jump=location.hash.match(/^#x=(\d+)&l=(en|hi)$/);
-if(jump){lang=jump[2];try{localStorage.setItem("cj_lang",lang)}catch{}history.replaceState(null,"",location.pathname)}
-menu();if(jump)$("cats").scrollLeft=+jump[1];load();loadTick();loadOwn();setInterval(()=>{if(!document.hidden)loadOwn()},600000);setInterval(()=>{if(!document.hidden)load(true)},600000);setInterval(()=>{if(!document.hidden)loadTick()},600000);
+const jump=location.hash.startsWith("#x=")?new URLSearchParams(location.hash.slice(1)):null;
+if(jump){if(/^(en|hi)$/.test(jump.get("l")))lang=jump.get("l");try{localStorage.setItem("cj_lang",lang)}catch{}history.replaceState(null,"",location.pathname)}
+menu();if(jump)$("cats").scrollLeft=+jump.get("x")||0;
+// headlines handed over from the previous section carry on where they were
+try{const r=JSON.parse(jump.get("t"));if(Array.isArray(r))tickRows=r}catch{}
+if(tickRows.length)showTick(+jump.get("a")||0);else loadTick();
+load();loadOwn();setInterval(()=>{if(!document.hidden)loadOwn()},600000);setInterval(()=>{if(!document.hidden)load(true)},600000);setInterval(()=>{if(!document.hidden)loadTick()},600000);
 const q=new URLSearchParams(location.search), shared=q.get("id")?"id="+encodeURIComponent(q.get("id")):q.get("s")?"s="+encodeURIComponent(q.get("s")):"";
 if(shared)fetch(`${API}/share?${shared}&json=1`).then(r=>r.json()).then(n=>open_({...n,id:q.get("id"),share:q.get("s")})).catch(()=>{});
 </script>
