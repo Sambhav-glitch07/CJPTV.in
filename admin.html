@@ -1,56 +1,74 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>CJPTV Newsroom</title>
-<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:auto;max-width:640px;padding:0 14px 120px;background:#070606;color:#f4efea;font:16px/1.45 system-ui}
-h1{margin:0 -14px 14px;padding:20px 16px;background:radial-gradient(circle at 20% 50%,#3a2a1c,#050505 65%);border-bottom:3px solid #ff8000;font-size:22px}
-h2{margin:28px 0 8px;font-size:18px;border-left:5px solid #ff8000;padding-left:10px}
-#editor>.card{background:#14110f;border:1px solid #2b251f;border-radius:18px;padding:14px}
-input,textarea{width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #2f2822;background:#1c1815;color:inherit;font:inherit}input:focus,textarea:focus{outline:2px solid #ff8000}
-label{display:block;margin-top:10px;color:#b5aaa0;font-size:14px}details{margin:8px 0;color:#b5aaa0;font-size:14px}progress{width:100%;accent-color:#ff8000}
-button{border:0;border-radius:22px;padding:11px 18px;margin:6px 6px 6px 0;background:#ff8000;color:#140a00;font-weight:700}button:disabled{opacity:.5}#clear,#logout,li button{background:#2a231e;color:#f4efea}
-img,video{max-width:100%;border-radius:12px}ul{list-style:none;padding:0}li{margin:10px 0;padding:12px;background:#14110f;border:1px solid #2b251f;border-radius:14px}</style></head><body>
-<h1>CJPTV Newsroom</h1><p id="msg">Please sign in.</p>
-<button id="login">Sign in with Google</button><button id="logout" hidden>Sign out</button>
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:auto;max-width:720px;padding:0 14px 120px;background:#070606;color:#f4efea;font:16px/1.45 system-ui}
+.top{display:flex;align-items:center;gap:10px;margin:0 -14px;padding:18px 16px;background:radial-gradient(circle at 20% 50%,#3a2a1c,#050505 65%);border-bottom:3px solid #ff8000}.top div{flex:1;min-width:0}h1{margin:0;font-size:21px}#msg{margin:2px 0 0;font-size:13px;color:#b5aaa0;overflow-wrap:anywhere}
+h2{margin:0 0 8px;font-size:17px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.stats div,.card,li{background:#14110f;border:1px solid #2b251f;border-radius:16px}.stats div{padding:12px;font-size:12px;color:#b5aaa0}.stats b{display:block;font-size:24px;color:#ff8000}
+.tabs{position:sticky;top:0;z-index:4;display:flex;gap:6px;padding:8px 0;background:#070606}.tabs button{flex:1;margin:0;background:#1c1815;color:#f4efea}.tabs button.on{background:#ff8000;color:#140a00}
+.card{padding:14px;margin-top:8px}input,textarea{width:100%;margin:5px 0;padding:12px;border-radius:12px;border:1px solid #2f2822;background:#1c1815;color:inherit;font:inherit}input:focus,textarea:focus{outline:2px solid #ff8000}
+label{display:block;margin-top:10px;color:#b5aaa0;font-size:14px}details{margin:8px 0;color:#b5aaa0;font-size:14px}small{display:block;color:#b5aaa0;font-size:12px;text-align:right}progress{width:100%;accent-color:#ff8000}
+button{border:0;border-radius:22px;padding:11px 18px;margin:6px 6px 6px 0;background:#ff8000;color:#140a00;font:700 14px system-ui;cursor:pointer}button:disabled{opacity:.5}#clear,#logout,li button{background:#2a231e;color:#f4efea}li button.del{color:#ff9a8a}
+img{max-width:100%;border-radius:12px}ul{list-style:none;padding:0;margin:8px 0}li{display:flex;gap:12px;margin:8px 0;padding:10px}li>img,.ph{width:84px;height:68px;flex:none;object-fit:cover;border-radius:10px;background:#1c1815}li div:last-child{flex:1;min-width:0}li b{display:block;overflow-wrap:anywhere}li span{font-size:12px;color:#b5aaa0}li button{padding:6px 14px;margin:6px 6px 0 0}
+#toast{position:fixed;z-index:20;left:14px;right:14px;top:12px;max-width:520px;margin:auto;padding:12px 16px;border-radius:14px;background:#f4efea;color:#140a00;font-weight:600;box-shadow:0 10px 30px #000a}</style></head><body>
+<div class="top"><div><h1>CJPTV Newsroom</h1><p id="msg">Please sign in.</p></div><button id="logout" hidden>Sign out</button></div>
+<div id="toast" role="status" hidden></div>
+<button id="login">Sign in with Google</button>
 <div id="editor" hidden>
-<div class="card">
-<input id="title" maxlength="150" placeholder="Headline">
+<div class="stats"><div><b id="nall">0</b>Stories</div><div><b id="ntoday">0</b>Today</div><div><b id="nads">0</b>Live ads</div></div>
+<nav class="tabs"><button data-t="write" class="on">Write</button><button data-t="stories">Stories</button><button data-t="adsp">Ads</button></nav>
+<section id="write" class="card">
+<input id="title" maxlength="150" placeholder="Headline"><small id="tcount"></small>
 <input id="author" maxlength="60" placeholder="Reporter name">
 <input id="tags" maxlength="150" placeholder="Hashtags, e.g. #Patna #Bihar">
-<textarea id="body" rows="10" maxlength="10000" placeholder="Write the news"></textarea>
+<textarea id="body" rows="11" maxlength="10000" placeholder="Write the news"></textarea><small id="bcount"></small>
 <label>Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="" hidden>
 <label>Video file, up to 100 MB<input id="vfile" type="file" accept="video/mp4,video/quicktime,video/webm"></label><progress id="vbar" max="100" value="0" hidden></progress>
 <label>Or video link (YouTube)<input id="video" type="url" placeholder="https://youtu.be/..."></label>
 <details><summary>Video upload settings (Cloudinary)</summary><input id="cname" placeholder="Cloud name"><input id="cpreset" placeholder="Unsigned upload preset"></details>
-<button id="save">Publish</button><button id="clear">Clear</button>
-</div>
-<h2>Published</h2><ul id="list"></ul>
-<h2>Sponsor ads</h2>
+<button id="save">Publish</button><button id="clear">Clear</button></section>
+<section id="stories" hidden><input id="find" type="search" placeholder="Search your stories"><ul id="list"></ul></section>
+<section id="adsp" hidden><div class="card"><h2>New sponsor ad</h2>
 <input id="sname" maxlength="60" placeholder="Sponsor name">
 <input id="slink" type="url" maxlength="300" placeholder="Sponsor link, starting with https://">
 <label>Show until (leave empty for no end date)<input id="suntil" type="date"></label>
 <label>Ad banner<input id="sphoto" type="file" accept="image/*"></label><img id="spreview" alt="" hidden>
-<button id="ssave">Add sponsor ad</button><p id="smsg"></p><ul id="slist"></ul></div>
+<button id="ssave">Add sponsor ad</button><p id="smsg"></p></div><ul id="slist"></ul></section></div>
 <script type="module">
 import {auth,provider,signInWithPopup,signOut,onAuthStateChanged} from "./firebase.js";
 import {getFirestore,collection,doc,getDoc,getDocs,addDoc,updateDoc,deleteDoc,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
 const db=getFirestore(auth.app), news=collection(db,"articles"), $=id=>document.getElementById(id);
 let image="", editing="", rows=[];
-const say=t=>$("msg").textContent=t;
+let timer;
+const say=t=>{const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,4000)};
+const tab=id=>{for(const n of ["write","stories","adsp"])$(n).hidden=n!==id;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===id))};
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
+const count=()=>{$("tcount").textContent=$("title").value.length+" / 150";$("bcount").textContent=($("body").value.trim().match(/\S+/g)||[]).length+" words"};
+const FIELDS=["title","author","tags","body"];
+const item=(src,title,sub,actions)=>{const li=document.createElement("li"),pic=document.createElement(src?"img":"div"),box=document.createElement("div"),b=document.createElement("b"),m=document.createElement("span");
+  if(src)pic.src=src;else pic.className="ph";b.textContent=title;m.textContent=sub;box.append(b,m,document.createElement("br"));
+  for(const [t,f] of actions){const x=document.createElement("button");x.textContent=t;if(t!=="Edit")x.className="del";x.onclick=f;box.append(x)}
+  li.append(pic,box);return li};
 const show=src=>{image=src;$("preview").src=src;$("preview").hidden=!src};
 function reset(){editing="";$("title").value=$("body").value=$("photo").value=$("tags").value=$("video").value=$("vfile").value="";show("");$("save").textContent="Publish"}
 async function load(){
   rows=(await getDocs(query(news,orderBy("time","desc"),limit(30)))).docs.map(d=>({id:d.id,...d.data()}));
-  $("list").replaceChildren(...rows.map(a=>{const li=document.createElement("li");li.append(a.title,document.createElement("br"));
-    for(const [t,f] of [["Edit",()=>{editing=a.id;$("title").value=a.title;$("author").value=a.author||"";$("tags").value=a.tags||"";$("body").value=a.body;show(a.image);$("video").value=a.video||"";$("save").textContent="Save changes";scrollTo(0,0)}],
-      ["Delete",async()=>{if(confirm("Delete this news?")){try{await deleteDoc(doc(news,a.id));await load()}catch{say("Could not delete.")}}}]]){
-      const b=document.createElement("button");b.textContent=t;b.onclick=f;li.append(b)}
-    return li}));
+  $("nall").textContent=rows.length+(rows.length===30?"+":"");
+  $("ntoday").textContent=rows.filter(a=>new Date(a.time).toDateString()===new Date().toDateString()).length;
+  draw();
+}
+function draw(){
+  const q=$("find").value.trim().toLowerCase();
+  const shown=rows.filter(a=>[a.title,a.author,a.tags].join(" ").toLowerCase().includes(q));
+  $("list").replaceChildren(...shown.map(a=>item(a.image,a.title,new Date(a.time).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+(a.author?" · "+a.author:"")+(a.video?" · Video":""),[
+    ["Edit",()=>{editing=a.id;for(const k of FIELDS)$(k).value=a[k]||"";$("video").value=a.video||"";show(a.image);$("save").textContent="Save changes";count();tab("write");scrollTo(0,0)}],
+    ["Delete",async()=>{if(confirm("Delete this news?")){try{await deleteDoc(doc(news,a.id));await load();say("Deleted.")}catch{say("Could not delete.")}}}]])));
+  if(!shown.length)$("list").textContent="No stories found.";
 }
 onAuthStateChanged(auth,async u=>{
   $("editor").hidden=true;$("login").hidden=!!u&&!u.isAnonymous;$("logout").hidden=!u;
-  if(!u||u.isAnonymous)return say("Please sign in.");
-  try{await getDoc(doc(db,"admin","check"));$("editor").hidden=false;say("Signed in as "+u.email);await load()}
-  catch{say("This account has no access.");return}
+  if(!u||u.isAnonymous)return $("msg").textContent="Please sign in.";
+  try{await getDoc(doc(db,"admin","check"));$("editor").hidden=false;$("msg").textContent="Signed in as "+u.email;await load()}
+  catch{$("msg").textContent="This account has no access.";return}
   loadAds().catch(()=>tell("Sponsor ads could not load. Check the Firestore rules."));
 });
 const ads=collection(db,"sponsors");
@@ -58,11 +76,10 @@ let banner="";
 const tell=t=>$("smsg").textContent=t;
 async function loadAds(){
   const snap=await getDocs(query(ads,orderBy("time","desc"),limit(20)));
-  $("slist").replaceChildren(...snap.docs.map(d=>{const a=d.data(),li=document.createElement("li"),b=document.createElement("button");
-    const ended=a.until&&Date.now()>a.until;
-    li.append(a.name+(ended?" (ended)":""),document.createElement("br"));
-    b.textContent="Remove";b.onclick=async()=>{if(confirm("Remove this ad?")){try{await deleteDoc(doc(ads,d.id));await loadAds()}catch{tell("Could not remove.")}}};
-    li.append(b);return li}));
+  const all=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $("nads").textContent=all.filter(a=>!a.until||Date.now()<=a.until).length;
+  $("slist").replaceChildren(...all.map(a=>item(a.image,a.name,a.until&&Date.now()>a.until?"Ended":a.until?"Until "+new Date(a.until).toLocaleDateString("en-IN"):"No end date",[
+    ["Remove",async()=>{if(confirm("Remove this ad?")){try{await deleteDoc(doc(ads,a.id));await loadAds()}catch{tell("Could not remove.")}}}]])));
 }
 const shrink=(file,done)=>{const img=new Image();
   img.onload=()=>{const k=Math.min(1,1000/img.width),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);done(c.toDataURL("image/jpeg",.8))};
@@ -97,7 +114,12 @@ $("vfile").onchange=()=>{
 };
 $("login").onclick=()=>signInWithPopup(auth,provider).catch(()=>say("Sign in failed."));
 $("logout").onclick=()=>signOut(auth);
-$("clear").onclick=reset;
+$("clear").onclick=()=>{reset();try{localStorage.removeItem("cj_draft")}catch{}count()};
+$("find").oninput=draw;
+// keep an unsent new story if the page closes
+for(const k of FIELDS)$(k).addEventListener("input",()=>{count();if(!editing)try{localStorage.setItem("cj_draft",JSON.stringify(Object.fromEntries(FIELDS.map(f=>[f,$(f).value]))))}catch{}});
+try{const d=JSON.parse(localStorage.getItem("cj_draft"));for(const k of FIELDS)$(k).value=d?.[k]||""}catch{}
+count();
 $("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const img=new Image();
   img.onload=()=>{const k=Math.min(1,1000/img.width),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
     const out=c.toDataURL("image/jpeg",.7);out.length<700000?show(out):say("That photo is too large. Choose another.")};
@@ -110,7 +132,7 @@ $("save").onclick=async()=>{
   $("save").disabled=true;
   const extra={author:$("author").value.trim(),tags:$("tags").value.split(/[\s,]+/).filter(Boolean).map(t=>"#"+t.replace(/^#+/,"")).join(" ")};
   if(video||rows.find(a=>a.id===editing)?.video)extra.video=video;
-  try{editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});reset();await load();say("Saved. It is now on the website.")}
+  try{editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});if(!editing)try{localStorage.removeItem("cj_draft")}catch{}reset();count();await load();say("Saved. It is now on the website.")}
   catch{say("Could not save. Check the rules and your internet.")}
   $("save").disabled=false;
 };
