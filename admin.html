@@ -21,8 +21,8 @@ img{max-width:100%;border-radius:12px}ul{list-style:none;padding:0;margin:8px 0}
 <input id="author" maxlength="60" placeholder="Reporter name">
 <input id="tags" maxlength="150" placeholder="Hashtags, e.g. #Patna #Bihar">
 <textarea id="body" rows="11" maxlength="10000" placeholder="Write the news"></textarea><small id="bcount"></small>
-<input id="title_en" maxlength="150" placeholder="English headline (same news)">
-<textarea id="body_en" rows="11" maxlength="10000" placeholder="Write the same news in English"></textarea>
+<input id="title_en" maxlength="150" placeholder="English headline (leave empty to auto translate)">
+<textarea id="body_en" rows="11" maxlength="10000" placeholder="English news (leave empty to auto translate)"></textarea>
 <label>Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="" hidden>
 <label>Video file, up to 100 MB<input id="vfile" type="file" accept="video/mp4,video/quicktime,video/webm"></label><progress id="vbar" max="100" value="0" hidden></progress>
 <label>Or video link (YouTube)<input id="video" type="url" placeholder="https://youtu.be/..."></label>
@@ -131,16 +131,43 @@ $("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const img=new 
   img.onload=()=>{const k=Math.min(1,1000/img.width),c=document.createElement("canvas");c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
     const out=c.toDataURL("image/jpeg",.7);out.length<700000?show(out):say("That photo is too large. Choose another.")};
   img.src=URL.createObjectURL(f)};
+// Hindi to English with Google Translate's free endpoint, a few paragraphs at a time
+async function toEnglish(text){
+  const parts=[""];
+  for(const line of text.match(/[^\n।.?!]*[\n।.?!]*/g).filter(Boolean)){
+    if((parts.at(-1)+line).length>1500&&parts.at(-1))parts.push("");
+    parts[parts.length-1]+=line;
+  }
+  const out=[];
+  for(const q of parts){
+    const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=en&dt=t",{method:"POST",body:new URLSearchParams({q}),signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw Error(r.status);
+    out.push((await r.json())[0].map(x=>x[0]).join("").trim()+(q.match(/\s*$/)[0]||" "));
+  }
+  return out.join("").trim();
+}
+// fill an English box when it is empty, or when its Hindi was edited and the English was not
+async function autoEnglish(){
+  const old=rows.find(a=>a.id===editing);
+  for(const [from,to,max] of [["title","title_en",150],["body","body_en",10000]]){
+    const hindi=$(from).value.trim(),english=$(to).value.trim();
+    const stale=old&&hindi!==(old[from]||"").trim()&&english===(old[to]||"").trim();
+    if(/[\u0900-\u097F]/.test(hindi)&&(!english||stale))$(to).value=(await toEnglish(hindi)).slice(0,max);
+  }
+}
 $("save").onclick=async()=>{
   const title=$("title").value.trim(), body=$("body").value.trim();
   if(!title||!body)return say("Add a headline and the news.");
   const video=$("video").value.trim();
   if(video&&!/^https:\/\/(res\.cloudinary\.com|(www\.|m\.)?youtube\.com|youtu\.be)\//.test(video))return say("Use a YouTube link or upload a video file.");
   $("save").disabled=true;
+  let missed=false;
+  say("Translating to English...");
+  try{await autoEnglish()}catch(e){console.warn(e);missed=true}
   const extra={author:$("author").value.trim(),tags:$("tags").value.split(/[\s,]+/).filter(Boolean).map(t=>"#"+t.replace(/^#+/,"")).join(" ")};
   if(video||rows.find(a=>a.id===editing)?.video)extra.video=video;
   for(const k of ["title_en","body_en"]){const v=$(k).value.trim();if(v||rows.find(a=>a.id===editing)?.[k])extra[k]=v}
-  try{const added=editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});if(!editing)try{localStorage.removeItem("cj_draft")}catch{}reset();count();await load();say("Saved. It is now on the website.");if(added)notify(added.id)}
+  try{const added=editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});if(!editing)try{localStorage.removeItem("cj_draft")}catch{}reset();count();await load();say("Saved. It is now on the website.");if(added)await notify(added.id);if(missed)say("Saved, but English translation failed. Edit the story and save again.")}
   catch{say("Could not save. Check the rules and your internet.")}
   $("save").disabled=false;
 };
