@@ -1,7 +1,9 @@
 // Slide-to-switch bottom bar and CJPTV logo for every page
 (() => {
   const base = /^(?!www\.).+\.cjptv\.in$/.test(location.hostname) ? "https://cjptv.in/" : new URL(document.currentScript.src).origin + "/";
-  const page = location.pathname.split("/").pop();
+  // on a subdomain such as archive.cjptv.in the path is just "/", so read the page from the name
+  const sub = location.hostname.match(/^(?!www\.)([a-z]+)\.cjptv\.in$/)?.[1];
+  const page = location.pathname.split("/").pop() || (sub ? sub + ".html" : "");
   const items = [
     ["", "Home", "M3 11l9-8 9 8M5 10v10h14V10"],
     ["#search", "Search", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l4.5 4.5"],
