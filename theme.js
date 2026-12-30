@@ -146,3 +146,10 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
     document.addEventListener("visibilitychange", () => { if (!document.hidden) update() });
   });
 })();
+// On a subdomain such as ai.cjptv.in, Home links go to the main site
+if (/^(?!www\.).+\.cjptv\.in$/.test(location.hostname)) addEventListener("click", e => {
+  const a = e.target.closest?.("a[href]");
+  if (!a || a.host !== location.host || !/^\/(index\.html)?$/.test(a.pathname)) return;
+  e.preventDefault(); e.stopPropagation();
+  location.href = "https://cjptv.in/";
+}, true);
