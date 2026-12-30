@@ -27,6 +27,8 @@
     { "src": "/", "has": [{ "type": "host", "value": "entertainment.cjptv.in" }], "dest": "/entertainment.html" },
     { "src": "/", "has": [{ "type": "host", "value": "technology.cjptv.in" }], "dest": "/technology.html" },
     { "src": "/", "has": [{ "type": "host", "value": "owner.cjptv.in" }], "dest": "/owner.png" },
+    { "src": "/(hi|en)/news/([^/]+)", "dest": "/api/story?lang=$1&id=$2" },
+    { "src": "/stories-sitemap.xml", "dest": "/api/story?sitemap=1" },
     { "handle": "filesystem" },
     { "src": "/api/notify", "dest": "https://cjptv-backendv3.vercel.app/api/notify" },
     { "src": "/share", "dest": "https://cjptv-backendv3.vercel.app/api/share" },
