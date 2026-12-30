@@ -128,7 +128,10 @@ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const pic=u=>/^(https?:\/\/|data:image\/jpeg;base64,)/.test(u||"")?u:"";
 const ago=t=>{const m=Math.round((t-Date.now())/60000),f=new Intl.RelativeTimeFormat(T("en","hi"),{numeric:"auto"});return m>-60?f.format(Math.min(0,m),"minute"):f.format(Math.round(m/60),"hour")};
 const when=t=>t&&Date.now()-t<86400000?ago(t):t?new Date(t).toLocaleString(T("en-IN","hi-IN"),{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+// your own stories switch to their English text when the site is in English
+const loc=n=>lang==="en"&&n.title_en&&n.body_en?{...n,title:n.title_en,description:n.body_en}:n;
 const card=(n,big,k)=>{
+  n=loc(n);
   const href=n.id?`/share?id=${encodeURIComponent(n.id)}`:n.share?`/share?s=${encodeURIComponent(n.share)}`:/^https?:\/\//.test(n.link||"")?n.link:"#story";
   const img=pic(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/logo.png'">`:big?'<img src="assets/logo.png" alt="">':"";
   return `<article class="${big?"big":""}"><a href="${esc(href)}" data-k="${k}">${img}<div class="t"><h2>${esc(n.title)}</h2><small>${esc(n.source_name)} · ${when(n.time)}</small></div></a></article>`;
@@ -202,6 +205,7 @@ async function addVideo(id){
   }catch(e){console.warn(e)}
 }
 function open_(n){
+  n=loc(n);
   const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
   $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt="" onerror="this.parentNode.remove()"></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts" data-id="${esc(n.id||"")}">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
   if(n.id)addVideo(n.id);
@@ -227,11 +231,11 @@ addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
 $("x").onclick=()=>drawer(false);
 $("lang").onclick=()=>{lang=T("hi","en");try{localStorage.setItem("cj_lang",lang)}catch{}if($("sbar").hidden){menu();load()}else endSearch();loadTick()};
 async function fetchOwn(count){
-    const mask=["title","body","time","author","tags"].map(f=>"mask.fieldPaths="+f).join("&");
+    const mask=["title","body","title_en","body_en","time","author","tags"].map(f=>"mask.fieldPaths="+f).join("&");
     const r=await fetch(`https://firestore.googleapis.com/v1/projects/cjptv-ai/databases/(default)/documents/articles?pageSize=${count}&orderBy=time%20desc&${mask}`);
     if(!r.ok)throw Error(r.status);
     return ((await r.json()).documents||[]).map(d=>{const f=d.fields||{},v=k=>f[k]?.stringValue||"",id=d.name.split("/").pop();
-      return {id,title:v("title"),description:v("body"),tags:v("tags"),source_name:v("author")||"CJPTV",time:Number(f.time?.integerValue||f.time?.doubleValue||0),image_url:`${API}/share?id=${id}&img=1&v=${encodeURIComponent(d.updateTime||"")}`}});
+      return {id,title:v("title"),title_en:v("title_en"),body_en:v("body_en"),description:v("body"),tags:v("tags"),source_name:v("author")||"CJPTV",time:Number(f.time?.integerValue||f.time?.doubleValue||0),image_url:`${API}/share?id=${id}&img=1&v=${encodeURIComponent(d.updateTime||"")}`}});
 }
 // CJPTV stories: fetch only the text first; each photo then loads on its own
 async function loadOwn(){
@@ -260,7 +264,7 @@ async function search(){
   if(!found.length)$("list").innerHTML='<div class="sk"></div>'.repeat(3);
   const all=await getPool(l);
   if(!searching||l!==lang||text!==$("sq").value.trim().toLowerCase())return;
-  found=all.filter(n=>{const h=[n.title,n.description,n.tags,n.source_name].join(" ").toLowerCase();return words.every(w=>h.includes(w))});
+  found=all.filter(n=>{const h=[n.title,n.description,n.title_en,n.body_en,n.tags,n.source_name].join(" ").toLowerCase();return words.every(w=>h.includes(w))});
   $("list").innerHTML=found.length?found.map((n,i)=>card(n,false,"f"+i)).join(""):`<p>${T("No news found. Try another word.","कोई खबर नहीं मिली। दूसरा शब्द लिखें।")}</p>`;
 }
 function endSearch(){
