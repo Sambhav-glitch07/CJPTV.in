@@ -189,16 +189,28 @@ $("cats").onclick=$("scats").onclick=e=>{
   e.preventDefault();
   if(c===cat){drawer(false);if($("sbar").hidden){menu();load()}else endSearch()}else go(c);
 };
+// video saved with a CJPTV story: a Cloudinary file or a YouTube link
+async function addVideo(id){
+  try{
+    const r=await fetch(`https://firestore.googleapis.com/v1/projects/cjptv-ai/databases/(default)/documents/articles/${encodeURIComponent(id)}?mask.fieldPaths=video`);
+    const u=(await r.json()).fields?.video?.stringValue||"",at=$("story").querySelector(".acts");
+    if(!at||at.dataset.id!==id)return;
+    const yt=u.match(/^https:\/\/(?:youtu\.be\/|(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/))([\w-]{11})/);
+    if(yt)at.insertAdjacentHTML("beforebegin",`<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" title="Video" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;border-radius:16px"></iframe>`);
+    else if(u.startsWith("https://res.cloudinary.com/"))at.insertAdjacentHTML("beforebegin",`<video src="${esc(u)}" controls playsinline preload="metadata" style="width:100%;border-radius:16px"></video>`);
+  }catch(e){console.warn(e)}
+}
 function open_(n){
   const key=n.id?"id="+n.id:n.share?"s="+n.share:"";
-  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt="" onerror="this.parentNode.remove()"></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
+  $("story").innerHTML=`<div class="in"><button id="back">${T("Back","वापस")}</button><h1>${esc(n.title)}</h1><small>${esc(n.source_name)} · ${when(n.time)}</small>${pic(n.image_url)?`<p><img src="${esc(n.image_url)}" alt="" onerror="this.parentNode.remove()"></p>`:""}<p>${esc(n.description)}</p><p><b>${esc(n.tags)}</b></p><div class="acts" data-id="${esc(n.id||"")}">${/^https?:/.test(n.link||"")?`<a class="btn" href="${esc(n.link)}" target="_blank" rel="noopener">${T("Read full story at source","पूरी खबर स्रोत पर पढ़ें")}</a>`:""}${key?`<button class="wa" id="wa">${T("Share on WhatsApp","WhatsApp पर भेजें")}</button><button id="share">${T("Share","शेयर")}</button>`:""}<a class="btn" href="ai.html?q=${encodeURIComponent(T("Explain this news: ","इस खबर को समझाइए: ")+n.title)}">Ask AI</a></div></div>`;
+  if(n.id)addVideo(n.id);
   $("story").hidden=false;$("story").scrollTop=0;document.body.style.overflow="hidden";document.title=n.title;
   const url=`https://cjptv.in/share?${key}`;
   $("back").onclick=()=>location.hash==="#story"?history.back():close_();
   if(key){$("wa").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(n.title+"\n"+url+(n.tags?"\n"+n.tags:"")),"_blank");
     $("share").onclick=()=>navigator.share?navigator.share({title:n.title,url}).catch(()=>{}):navigator.clipboard.writeText(url).then(()=>$("share").textContent=T("Link copied","लिंक कॉपी हुआ"))}
 }
-function close_(){$("story").hidden=true;document.body.style.overflow="";document.title=pageTitle;history.replaceState(null,"",location.pathname)}
+function close_(){$("story").hidden=true;$("story").innerHTML="";document.body.style.overflow="";document.title=pageTitle;history.replaceState(null,"",location.pathname)}
 document.addEventListener("click",e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const el=e.target.closest("[data-k]")||e.target.closest("article")?.querySelector("[data-k]");
