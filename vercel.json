@@ -28,6 +28,7 @@
     { "src": "/", "has": [{ "type": "host", "value": "technology.cjptv.in" }], "dest": "/technology.html" },
     { "src": "/", "has": [{ "type": "host", "value": "owner.cjptv.in" }], "dest": "/owner.png" },
     { "handle": "filesystem" },
+    { "src": "/api/notify", "dest": "https://cjptv-backendv3.vercel.app/api/notify" },
     { "src": "/share", "dest": "https://cjptv-backendv3.vercel.app/api/share" },
     { "src": "/news-sitemap.xml", "dest": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1" }
   ]
