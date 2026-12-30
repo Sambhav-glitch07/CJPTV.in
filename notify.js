@@ -35,13 +35,13 @@ function invite() {
   try { hi = localStorage.getItem("cj_lang") === "hi" } catch {}
   const T = (en, h) => hi ? h : en;
   const style = document.createElement("style");
-  style.textContent = `#cjask{position:fixed;z-index:6;left:18px;bottom:18px;width:340px;box-sizing:border-box;padding:18px;border-radius:22px;background:#14110ff5;color:#f4efea;border:1px solid #ff800055;box-shadow:0 18px 45px #0007;font:14px/1.45 system-ui,sans-serif;animation:cjup .5s cubic-bezier(.2,1.2,.4,1)}
-#cjask .head{display:flex;gap:13px;align-items:center}#cjask .bell{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ff8000,#ffb257)}
+  style.textContent = `#cjask{position:fixed;z-index:6;left:0;right:0;margin:0 auto;bottom:18px;width:min(760px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-radius:22px;background:#14110ff5;color:#f4efea;border:1px solid #ff800055;box-shadow:0 18px 45px #0007;font:14px/1.45 system-ui,sans-serif;animation:cjup .5s cubic-bezier(.2,1.2,.4,1)}
+#cjask .head{flex:1 1 320px;display:flex;gap:13px;align-items:center}#cjask .bell{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ff8000,#ffb257)}
 #cjask svg{width:23px;height:23px;fill:none;stroke:#140a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#cjask b{display:block;font-size:16px}#cjask .head span span{opacity:.72}
-#cjask .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}#cjask button{margin:0;padding:10px 18px;border:0;border-radius:22px;font:700 14px system-ui,sans-serif;cursor:pointer;background:none;color:inherit}
+#cjask .acts{display:flex;justify-content:flex-end;gap:8px;margin-left:auto}#cjask button{margin:0;padding:10px 18px;border:0;border-radius:22px;font:700 14px system-ui,sans-serif;cursor:pointer;background:none;color:inherit}
 #cjask .yes{background:#ff8000;color:#140a00}html.light #cjask{background:#fffffff7;color:#1d1613;box-shadow:0 18px 45px #3a1f0a33}
 @keyframes cjup{from{opacity:0;translate:0 24px}}@media(prefers-reduced-motion:reduce){#cjask{animation:none}}
-@media(max-width:700px){#cjask{left:12px;right:12px;width:auto;bottom:calc(152px + env(safe-area-inset-bottom))}}`;
+@media(max-width:700px){#cjask{bottom:calc(96px + env(safe-area-inset-bottom))}#cjask .acts{width:100%}#cjask .acts button{flex:1}#cjask .no{border:1px solid #8886}}`;
   const card = document.createElement("aside");
   card.id = "cjask";
   card.setAttribute("aria-label", T("News notifications", "समाचार सूचनाएँ"));
@@ -56,7 +56,7 @@ if (await isSupported().catch(() => false)) {
   row.hidden = false;
   box.checked = read() && Notification.permission === "granted";
   if (box.checked) change(true).catch(console.warn); // tokens can change, so refresh on each visit
-  if (!read() && Notification.permission === "default" && !snoozed()) setTimeout(invite, 8000);
+  if (!read() && Notification.permission === "default" && !snoozed()) setTimeout(invite, 1500);
   box.onchange = async () => {
     const on = box.checked;
     box.disabled = true;
