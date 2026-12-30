@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Ask CJPTV AI</title><meta name="description" content="Ask CJPTV AI about the news in Hindi or English."><link rel="canonical" href="https://cjptv.in/ai.html">
+    <title>Ask CJPTV AI</title><meta name="description" content="Ask CJPTV AI about the news in Hindi or English."><link rel="canonical" href="https://ai.cjptv.in/">
 
     
 
@@ -3382,31 +3382,6 @@ function detectIntent(message) {
 }
 
 </script>
-    <script>
-const TAVILY_API_KEY = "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";
-
-window.liveSearch = async function(query) {
-  const response = await fetch("https://api.tavily.com/search", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      api_key: TAVILY_API_KEY,
-      query: query,
-      include_answer: true,
-      max_results: 3
-    })
-  });
-
-  const data = await response.json();
-
-  alert(JSON.stringify(data));
-
-  return data;
-};
-
-</script>
 
     <script type="module" src="firebase.js"></script>
     <script type="module">
@@ -3431,8 +3406,8 @@ import {
 const BACKEND_URL =
     "https://cjptv-backendv3.vercel.app/api/chat";
 
-const TAVILY_URL =
-    "https://api.tavily.com/search";
+const SEARCH_URL =
+    "https://cjptv-backendv3.vercel.app/api/search";
 
 const POLLINATIONS_URL =
     "https://image.pollinations.ai/prompt/";
@@ -3926,40 +3901,6 @@ function createThinking() {
 
 
 // ============================================================
-// TAVILY KEY
-// ============================================================
-
-function getTavilyKey() {
-
-    try {
-
-        if (
-            typeof TAVILY_API_KEY !==
-                "undefined" &&
-            TAVILY_API_KEY
-        ) {
-
-            return TAVILY_API_KEY;
-        }
-
-    } catch (_) {}
-
-
-    if (
-        typeof window !==
-            "undefined" &&
-        window.TAVILY_API_KEY
-    ) {
-
-        return window.TAVILY_API_KEY;
-    }
-
-
-    return null;
-}
-
-
-// ============================================================
 // LIVE SEARCH
 // ============================================================
 
@@ -3967,50 +3908,15 @@ async function liveSearch(
     query
 ) {
 
-    const key =
-        getTavilyKey();
-
-    if (!key) {
-        return "";
-    }
-
-
     try {
 
+        // the backend holds the Tavily key
         const response =
-            await fetch(
-                TAVILY_URL,
-                {
-                    method:
-                        "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body:
-                        JSON.stringify({
-                            api_key:
-                                key,
-
-                            query:
-                                query,
-
-                            search_depth:
-                                "advanced",
-
-                            include_answer:
-                                true,
-
-                            include_raw_content:
-                                false,
-
-                            max_results:
-                                6
-                        })
-                }
-            );
+            await fetch(SEARCH_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ query })
+            });
 
 
         if (!response.ok) {
@@ -6047,7 +5953,7 @@ async function loadTicker() {
 
         const response =
             await fetch(
-                "https://api.spaceflightnewsapi.net/v4/articles/?limit=8"
+                "https://cjptv-backendv3.vercel.app/api/news?lang=en&category=top"
             );
 
 
@@ -6076,6 +5982,7 @@ async function loadTicker() {
 
         const headlines =
             data.results
+                .slice(0, 8)
                 .map(
                     item =>
                         item.title
