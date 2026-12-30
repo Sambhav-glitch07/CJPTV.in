@@ -1,26 +1,19 @@
-
 {
   "routes": [
-    {
-      "src": "/(.*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "admin.cjptv.in"
-        }
-      ],
-      "dest": "/admin.html"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/share",
-      "dest": "https://cjptv-backendv3.vercel.app/api/share"
-    },
-    {
-      "src": "/news-sitemap.xml",
-      "dest": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1"
-    }
+    { "src": "/", "has": [{ "type": "host", "value": "admin.cjptv.in" }], "dest": "/admin.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "ai.cjptv.in" }], "dest": "/ai.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "about.cjptv.in" }], "dest": "/about.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "contact.cjptv.in" }], "dest": "/contact.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "editorial.cjptv.in" }], "dest": "/editorial.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "archive.cjptv.in" }], "dest": "/archive.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "politics.cjptv.in" }], "dest": "/politics.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "world.cjptv.in" }], "dest": "/world.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "business.cjptv.in" }], "dest": "/business.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "sports.cjptv.in" }], "dest": "/sports.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "entertainment.cjptv.in" }], "dest": "/entertainment.html" },
+    { "src": "/", "has": [{ "type": "host", "value": "technology.cjptv.in" }], "dest": "/technology.html" },
+    { "handle": "filesystem" },
+    { "src": "/share", "dest": "https://cjptv-backendv3.vercel.app/api/share" },
+    { "src": "/news-sitemap.xml", "dest": "https://cjptv-backendv3.vercel.app/api/share?sitemap=1" }
   ]
 }
