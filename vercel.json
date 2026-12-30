@@ -1,5 +1,11 @@
 {
   "routes": [
+    { "src": "/ai.html", "status": 308, "headers": { "Location": "https://ai.cjptv.in/" } },
+    { "src": "/about.html", "status": 308, "headers": { "Location": "https://about.cjptv.in/" } },
+    { "src": "/contact.html", "status": 308, "headers": { "Location": "https://contact.cjptv.in/" } },
+    { "src": "/editorial.html", "status": 308, "headers": { "Location": "https://editorial.cjptv.in/" } },
+    { "src": "/archive.html", "status": 308, "headers": { "Location": "https://archive.cjptv.in/" } },
+    { "src": "/admin.html", "status": 308, "headers": { "Location": "https://admin.cjptv.in/" } },
     { "src": "/", "has": [{ "type": "host", "value": "admin.cjptv.in" }], "dest": "/admin.html" },
     { "src": "/", "has": [{ "type": "host", "value": "ai.cjptv.in" }], "dest": "/ai.html" },
     { "src": "/", "has": [{ "type": "host", "value": "about.cjptv.in" }], "dest": "/about.html" },
