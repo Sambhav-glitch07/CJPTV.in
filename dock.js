@@ -1,6 +1,6 @@
 // Slide-to-switch bottom bar and CJPTV logo for every page
 (() => {
-  const base = new URL(document.currentScript.src).origin + "/";
+  const base = /^(?!www\.).+\.cjptv\.in$/.test(location.hostname) ? "https://cjptv.in/" : new URL(document.currentScript.src).origin + "/";
   const page = location.pathname.split("/").pop();
   const items = [
     ["", "Home", "M3 11l9-8 9 8M5 10v10h14V10"],
