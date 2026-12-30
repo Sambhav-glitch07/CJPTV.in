@@ -72,7 +72,7 @@ if (await isSupported().catch(() => false)) {
     } catch (e) {
       console.warn(e);
       box.checked = !on;
-      note.textContent = "Could not change alerts. Please try again.";
+      note.textContent = "Could not change alerts. Please try again. (" + (e.code || e.message || e.name) + ")";
     }
     box.disabled = false;
   };
