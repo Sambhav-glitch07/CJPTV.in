@@ -48,9 +48,9 @@ ${alternates(s).map(([l, u]) => `<link rel="alternate" hreflang="${l}" href="${u
 <meta property="og:image" content="${esc(image)}"><meta property="og:url" content="${url(lang, s.id)}">
 <link rel="icon" href="/favicon.png">
 <script type="application/ld+json">${ld}</script>
-<style>body{margin:0;background:#0d0908;color:#f7f0ed;font:17px/1.7 system-ui,"Noto Sans Devanagari",sans-serif}main{max-width:720px;margin:auto;padding:16px}a{color:#ff8a5c}img{max-width:100%;border-radius:16px}h1{line-height:1.35}.body{white-space:pre-line}.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:8px;font-weight:800}.logo img{width:40px;height:40px;object-fit:contain;border-radius:8px}</style></head>
+<style>body{margin:0;background:#0d0908;color:#f7f0ed;font:17px/1.7 system-ui,"Noto Sans Devanagari",sans-serif}main{max-width:720px;margin:auto;padding:16px}a{color:#ff8a5c}img{max-width:100%;border-radius:16px}h1{line-height:1.35}.body{white-space:pre-line}.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.logo{display:flex;align-items:center;gap:8px;font-weight:800}.logo img{width:104px;height:46px;object-fit:cover;border-radius:0}</style></head>
 <body><main>
-<p class="top"><a class="logo" href="/"><img src="/assets/logo.png" alt="" width="40" height="40">CJPTV News</a>${s.versions[other] ? ` · <a href="${url(other, s.id)}" hreflang="${other}">${hi ? "Read in English" : "हिन्दी में पढ़ें"}</a>` : ""}</p>
+<p class="top"><a class="logo" href="/"><img src="/assets/logo.png" alt="CJPTV News" width="104" height="46"></a>${s.versions[other] ? ` · <a href="${url(other, s.id)}" hreflang="${other}">${hi ? "Read in English" : "हिन्दी में पढ़ें"}</a>` : ""}</p>
 <article><h1>${esc(n.title)}</h1><small>${esc(s.author)} · ${esc(shown)}</small>
 <p><img src="${esc(image)}" alt="" onerror="this.remove()"></p>
 <div class="body">${esc(n.body)}</div>
