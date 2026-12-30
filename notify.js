@@ -25,10 +25,13 @@ async function change() {
 const snoozed = () => { try { return Date.now() - Number(localStorage.getItem("cj_push_no")) < 30 * 86400000 } catch { return false } };
 const snooze = () => { try { localStorage.setItem("cj_push_no", Date.now()) } catch {} };
 
+// open cjptv.in/?alerts to force the pop-up and see why it was hidden
+const test = new URLSearchParams(location.search).has("alerts");
+
 function invite() {
   // wait if the reader is in the menu or reading a story
   if (document.hidden || !document.getElementById("story").hidden || document.getElementById("menu").getAttribute("aria-expanded") === "true") return setTimeout(invite, 8000);
-  if (Notification.permission === "denied") return;
+  if (!test && Notification.permission === "denied") return;
   let hi = false;
   try { hi = localStorage.getItem("cj_lang") === "hi" } catch {}
   const T = (en, h) => hi ? h : en;
@@ -67,7 +70,13 @@ function invite() {
   document.body.append(card);
 }
 
-if (await isSupported().catch(() => false)) {
-  if (read() && Notification.permission === "granted") change().catch(console.warn); // tokens can change, so refresh on each visit
+const supported = await isSupported().catch(() => false);
+const permission = window.Notification?.permission || "unavailable";
+if (test) {
+  invite();
+  const msg = document.querySelector("#cjask .msg");
+  if (msg) msg.textContent = `Test: supported=${supported}, permission=${permission}, signedUp=${read()}, notNow=${snoozed()}`;
+} else if (supported) {
+  if (read() && permission === "granted") change().catch(console.warn); // tokens can change, so refresh on each visit
   else if (!snoozed()) setTimeout(invite, 1500);
 }
