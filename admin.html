@@ -21,6 +21,8 @@ img{max-width:100%;border-radius:12px}ul{list-style:none;padding:0;margin:8px 0}
 <input id="author" maxlength="60" placeholder="Reporter name">
 <input id="tags" maxlength="150" placeholder="Hashtags, e.g. #Patna #Bihar">
 <textarea id="body" rows="11" maxlength="10000" placeholder="Write the news"></textarea><small id="bcount"></small>
+<input id="title_en" maxlength="150" placeholder="English headline (same news)">
+<textarea id="body_en" rows="11" maxlength="10000" placeholder="Write the same news in English"></textarea>
 <label>Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="" hidden>
 <label>Video file, up to 100 MB<input id="vfile" type="file" accept="video/mp4,video/quicktime,video/webm"></label><progress id="vbar" max="100" value="0" hidden></progress>
 <label>Or video link (YouTube)<input id="video" type="url" placeholder="https://youtu.be/..."></label>
@@ -43,13 +45,13 @@ const say=t=>{const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(
 const tab=id=>{for(const n of ["write","stories","adsp"])$(n).hidden=n!==id;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===id))};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 const count=()=>{$("tcount").textContent=$("title").value.length+" / 150";$("bcount").textContent=($("body").value.trim().match(/\S+/g)||[]).length+" words"};
-const FIELDS=["title","author","tags","body"];
+const FIELDS=["title","author","tags","body","title_en","body_en"];
 const item=(src,title,sub,actions)=>{const li=document.createElement("li"),pic=document.createElement(src?"img":"div"),box=document.createElement("div"),b=document.createElement("b"),m=document.createElement("span");
   if(src)pic.src=src;else pic.className="ph";b.textContent=title;m.textContent=sub;box.append(b,m,document.createElement("br"));
   for(const [t,f] of actions){const x=document.createElement("button");x.textContent=t;if(t!=="Edit")x.className="del";x.onclick=f;box.append(x)}
   li.append(pic,box);return li};
 const show=src=>{image=src;$("preview").src=src;$("preview").hidden=!src};
-function reset(){editing="";$("title").value=$("body").value=$("photo").value=$("tags").value=$("video").value=$("vfile").value="";show("");$("save").textContent="Publish"}
+function reset(){editing="";$("title").value=$("body").value=$("photo").value=$("tags").value=$("video").value=$("vfile").value=$("title_en").value=$("body_en").value="";show("");$("save").textContent="Publish"}
 async function load(){
   rows=(await getDocs(query(news,orderBy("time","desc"),limit(30)))).docs.map(d=>({id:d.id,...d.data()}));
   $("nall").textContent=rows.length+(rows.length===30?"+":"");
@@ -137,6 +139,7 @@ $("save").onclick=async()=>{
   $("save").disabled=true;
   const extra={author:$("author").value.trim(),tags:$("tags").value.split(/[\s,]+/).filter(Boolean).map(t=>"#"+t.replace(/^#+/,"")).join(" ")};
   if(video||rows.find(a=>a.id===editing)?.video)extra.video=video;
+  for(const k of ["title_en","body_en"]){const v=$(k).value.trim();if(v||rows.find(a=>a.id===editing)?.[k])extra[k]=v}
   try{const added=editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});if(!editing)try{localStorage.removeItem("cj_draft")}catch{}reset();count();await load();say("Saved. It is now on the website.");if(added)notify(added.id)}
   catch{say("Could not save. Check the rules and your internet.")}
   $("save").disabled=false;
