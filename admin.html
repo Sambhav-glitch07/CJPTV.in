@@ -1,19 +1,28 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>CJPTV Newsroom</title>
-<style>*{box-sizing:border-box}body{margin:auto;max-width:600px;padding:16px;background:#0f0b0a;color:#f6efec;font:16px system-ui}
-input,textarea{width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #443330;background:#1c1513;color:inherit;font:inherit}
-button{border:0;border-radius:20px;padding:11px 18px;margin:6px 6px 6px 0;background:#f8501c;color:#fff;font-weight:700}
-img{max-width:100%;border-radius:12px}li{margin:14px 0}[hidden]{display:none}</style></head><body>
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:auto;max-width:640px;padding:0 14px 120px;background:#070606;color:#f4efea;font:16px/1.45 system-ui}
+h1{margin:0 -14px 14px;padding:20px 16px;background:radial-gradient(circle at 20% 50%,#3a2a1c,#050505 65%);border-bottom:3px solid #ff8000;font-size:22px}
+h2{margin:28px 0 8px;font-size:18px;border-left:5px solid #ff8000;padding-left:10px}
+#editor>.card{background:#14110f;border:1px solid #2b251f;border-radius:18px;padding:14px}
+input,textarea{width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #2f2822;background:#1c1815;color:inherit;font:inherit}input:focus,textarea:focus{outline:2px solid #ff8000}
+label{display:block;margin-top:10px;color:#b5aaa0;font-size:14px}details{margin:8px 0;color:#b5aaa0;font-size:14px}progress{width:100%;accent-color:#ff8000}
+button{border:0;border-radius:22px;padding:11px 18px;margin:6px 6px 6px 0;background:#ff8000;color:#140a00;font-weight:700}button:disabled{opacity:.5}#clear,#logout,li button{background:#2a231e;color:#f4efea}
+img,video{max-width:100%;border-radius:12px}ul{list-style:none;padding:0}li{margin:10px 0;padding:12px;background:#14110f;border:1px solid #2b251f;border-radius:14px}</style></head><body>
 <h1>CJPTV Newsroom</h1><p id="msg">Please sign in.</p>
 <button id="login">Sign in with Google</button><button id="logout" hidden>Sign out</button>
 <div id="editor" hidden>
+<div class="card">
 <input id="title" maxlength="150" placeholder="Headline">
 <input id="author" maxlength="60" placeholder="Reporter name">
 <input id="tags" maxlength="150" placeholder="Hashtags, e.g. #Patna #Bihar">
 <textarea id="body" rows="10" maxlength="10000" placeholder="Write the news"></textarea>
-<input id="photo" type="file" accept="image/*"><img id="preview" alt="" hidden>
+<label>Photo<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="" hidden>
+<label>Video file, up to 100 MB<input id="vfile" type="file" accept="video/mp4,video/quicktime,video/webm"></label><progress id="vbar" max="100" value="0" hidden></progress>
+<label>Or video link (YouTube)<input id="video" type="url" placeholder="https://youtu.be/..."></label>
+<details><summary>Video upload settings (Cloudinary)</summary><input id="cname" placeholder="Cloud name"><input id="cpreset" placeholder="Unsigned upload preset"></details>
 <button id="save">Publish</button><button id="clear">Clear</button>
+</div>
 <h2>Published</h2><ul id="list"></ul>
 <h2>Sponsor ads</h2>
 <input id="sname" maxlength="60" placeholder="Sponsor name">
@@ -28,11 +37,11 @@ const db=getFirestore(auth.app), news=collection(db,"articles"), $=id=>document.
 let image="", editing="", rows=[];
 const say=t=>$("msg").textContent=t;
 const show=src=>{image=src;$("preview").src=src;$("preview").hidden=!src};
-function reset(){editing="";$("title").value=$("body").value=$("photo").value=$("tags").value="";show("");$("save").textContent="Publish"}
+function reset(){editing="";$("title").value=$("body").value=$("photo").value=$("tags").value=$("video").value=$("vfile").value="";show("");$("save").textContent="Publish"}
 async function load(){
   rows=(await getDocs(query(news,orderBy("time","desc"),limit(30)))).docs.map(d=>({id:d.id,...d.data()}));
   $("list").replaceChildren(...rows.map(a=>{const li=document.createElement("li");li.append(a.title,document.createElement("br"));
-    for(const [t,f] of [["Edit",()=>{editing=a.id;$("title").value=a.title;$("author").value=a.author||"";$("tags").value=a.tags||"";$("body").value=a.body;show(a.image);$("save").textContent="Save changes";scrollTo(0,0)}],
+    for(const [t,f] of [["Edit",()=>{editing=a.id;$("title").value=a.title;$("author").value=a.author||"";$("tags").value=a.tags||"";$("body").value=a.body;show(a.image);$("video").value=a.video||"";$("save").textContent="Save changes";scrollTo(0,0)}],
       ["Delete",async()=>{if(confirm("Delete this news?")){try{await deleteDoc(doc(news,a.id));await load()}catch{say("Could not delete.")}}}]]){
       const b=document.createElement("button");b.textContent=t;b.onclick=f;li.append(b)}
     return li}));
@@ -70,6 +79,22 @@ $("ssave").onclick=async()=>{
   catch{tell("Could not save. Check the Firestore rules and your internet.")}
   $("ssave").disabled=false;
 };
+for(const k of ["cname","cpreset"]){try{$(k).value=localStorage.getItem("cj_"+k)||""}catch{}$(k).onchange=()=>{try{localStorage.setItem("cj_"+k,$(k).value.trim())}catch{}}}
+$("vfile").onchange=()=>{
+  const f=$("vfile").files[0],cloud=$("cname").value.trim(),preset=$("cpreset").value.trim();
+  if(!f)return;
+  const stop=t=>{$("vfile").value="";$("vbar").hidden=true;$("save").disabled=false;say(t)};
+  if(!cloud||!preset)return stop("Fill in the video upload settings first, then choose the video again.");
+  if(f.size>100*1024*1024)return stop("That video is over 100 MB.");
+  const x=new XMLHttpRequest(),data=new FormData();data.append("file",f);data.append("upload_preset",preset);
+  $("save").disabled=true;$("vbar").hidden=false;$("vbar").value=0;say("Uploading video...");
+  x.upload.onprogress=e=>{if(e.lengthComputable)$("vbar").value=e.loaded/e.total*100};
+  x.onload=()=>{let r={};try{r=JSON.parse(x.responseText)}catch{}
+    if(!r.secure_url)return stop("Video upload failed: "+(r.error?.message||x.status));
+    $("video").value=r.secure_url;stop("Video uploaded. Now tap Publish.")};
+  x.onerror=()=>stop("Video upload failed. Check your internet.");
+  x.open("POST",`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/video/upload`);x.send(data);
+};
 $("login").onclick=()=>signInWithPopup(auth,provider).catch(()=>say("Sign in failed."));
 $("logout").onclick=()=>signOut(auth);
 $("clear").onclick=reset;
@@ -80,8 +105,11 @@ $("photo").onchange=()=>{const f=$("photo").files[0];if(!f)return;const img=new 
 $("save").onclick=async()=>{
   const title=$("title").value.trim(), body=$("body").value.trim();
   if(!title||!body)return say("Add a headline and the news.");
+  const video=$("video").value.trim();
+  if(video&&!/^https:\/\/(res\.cloudinary\.com|(www\.|m\.)?youtube\.com|youtu\.be)\//.test(video))return say("Use a YouTube link or upload a video file.");
   $("save").disabled=true;
   const extra={author:$("author").value.trim(),tags:$("tags").value.split(/[\s,]+/).filter(Boolean).map(t=>"#"+t.replace(/^#+/,"")).join(" ")};
+  if(video||rows.find(a=>a.id===editing)?.video)extra.video=video;
   try{editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});reset();await load();say("Saved. It is now on the website.")}
   catch{say("Could not save. Check the rules and your internet.")}
   $("save").disabled=false;
