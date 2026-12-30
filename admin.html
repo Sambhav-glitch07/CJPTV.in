@@ -112,6 +112,11 @@ $("vfile").onchange=()=>{
   x.onerror=()=>stop("Video upload failed. Check your internet.");
   x.open("POST",`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/video/upload`);x.send(data);
 };
+async function notify(id){
+  try{const r=await fetch("/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await auth.currentUser.getIdToken()},body:JSON.stringify({action:"send",id})});
+    if(!r.ok)throw 0;say("Published and notification sent.")}
+  catch{say("Published, but the notification was not sent.")}
+}
 $("login").onclick=()=>signInWithPopup(auth,provider).catch(()=>say("Sign in failed."));
 $("logout").onclick=()=>signOut(auth);
 $("clear").onclick=()=>{reset();try{localStorage.removeItem("cj_draft")}catch{}count()};
@@ -132,7 +137,7 @@ $("save").onclick=async()=>{
   $("save").disabled=true;
   const extra={author:$("author").value.trim(),tags:$("tags").value.split(/[\s,]+/).filter(Boolean).map(t=>"#"+t.replace(/^#+/,"")).join(" ")};
   if(video||rows.find(a=>a.id===editing)?.video)extra.video=video;
-  try{editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});if(!editing)try{localStorage.removeItem("cj_draft")}catch{}reset();count();await load();say("Saved. It is now on the website.")}
+  try{const added=editing?await updateDoc(doc(news,editing),{title,body,image,...extra}):await addDoc(news,{title,body,image,...extra,time:Date.now()});if(!editing)try{localStorage.removeItem("cj_draft")}catch{}reset();count();await load();say("Saved. It is now on the website.");if(added)notify(added.id)}
   catch{say("Could not save. Check the rules and your internet.")}
   $("save").disabled=false;
 };
