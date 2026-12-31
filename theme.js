@@ -1,7 +1,17 @@
 // CJPTV light / dark switcher and clickable logo, shared by every page. Add <script src="theme.js"></script> inside the page head.
 (() => {
   const root = document.documentElement;
-  const saved = () => { try { return localStorage.getItem("cj_theme") } catch { return null } };
+  // a cookie on .cjptv.in is shared by every subdomain; localStorage is not
+  const saved = () => {
+    const c = document.cookie.match(/(?:^|; )cj_theme=(light|dark)/);
+    if (c) return c[1];
+    try { return localStorage.getItem("cj_theme") } catch { return null }
+  };
+  const save = v => {
+    const shared = /(^|\.)cjptv\.in$/.test(location.hostname) ? "; domain=cjptv.in" : "";
+    document.cookie = `cj_theme=${v}; path=/; max-age=31536000; SameSite=Lax${shared}`;
+    try { localStorage.setItem("cj_theme", v) } catch {}
+  };
   const L = "html.light";
   const css = `
 #theme{width:38px;height:38px;flex:none;margin:0;padding:0;border:0;border-radius:50%;background:#ffffff1f;cursor:pointer;display:grid;place-items:center}
@@ -56,6 +66,8 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
     root.classList.toggle("light", light);
     document.getElementById("theme")?.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
   };
+  // carry over a light choice made before this change
+  if (saved() && !/(^|; )cj_theme=/.test(document.cookie)) save(saved());
   apply();
   addEventListener("DOMContentLoaded", () => {
     document.head.append(style); // added last so it wins over each page's own colours
@@ -69,7 +81,7 @@ ${L} .s{background:#fff;border-color:#e8ded3}${L} main h3,${L} body>p a{color:#a
     else { b.className = "float"; document.body.append(b) }
     b.onclick = () => {
       const next = root.classList.contains("light") ? "dark" : "light";
-      try { localStorage.setItem("cj_theme", next) } catch {}
+      save(next);
       root.classList.toggle("light", next === "light");
       b.setAttribute("aria-label", next === "light" ? "Switch to dark theme" : "Switch to light theme");
     };
