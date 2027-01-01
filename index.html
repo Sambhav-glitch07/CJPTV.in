@@ -96,6 +96,7 @@ small,footer,.lab{color:#b5aaa0}nav,.links a{border-color:#2b251f}#cats a,#scats
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 article>a{display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start}article.big>a{display:block}
 #cats a{border-radius:22px;padding:9px 15px;font-weight:600;font-size:14px}h1.brand{margin:0}
+#gold .gbox{background:#14110f;border:1px solid #2b251f;border-radius:16px;padding:12px;color:#f4efea}#gold .grow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}#gold b{display:block;font-size:17px;color:#ff8000}#gold small{display:block;margin-top:8px;color:#b5aaa0;font-size:12px}#gold small a{color:inherit}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CJPTV News","alternateName":"CJPTV","url":"https://cjptv.in/"}</script>
 <link rel="manifest" href="/manifest.json">
@@ -104,7 +105,7 @@ article>a{display:flex;gap:12px;flex:1;min-width:0;align-items:flex-start}articl
 <form id="sbar" role="search" hidden><input id="sq" type="search" maxlength="80" autocomplete="off"><button type="button" id="sclose" aria-label="Close search">×</button></form>
 <div class="tick"><strong>TOP</strong><div><span id="tick"></span></div></div><nav id="cats"><a data-c="top" href="https://cjptv.in/" class="on">Top</a><a data-c="politics" href="https://politics.cjptv.in/">Politics</a><a data-c="world" href="https://world.cjptv.in/">World</a><a data-c="business" href="https://business.cjptv.in/">Business</a><a data-c="sports" href="https://sports.cjptv.in/">Sports</a><a data-c="entertainment" href="https://entertainment.cjptv.in/">Entertainment</a><a data-c="technology" href="https://technology.cjptv.in/">Tech</a></nav></div>
 <main class="wrap"><a id="sponsor" class="sponsor" target="_blank" rel="sponsored noopener" hidden><small></small><img alt=""></a><section id="ownbox" hidden><h3 id="h1">CJPTV Special</h3><div class="grid" id="own"></div></section>
-<section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
+<section id="gold" hidden></section><section><h3 id="h2">Latest News</h3><div class="grid" id="list"></div></section></main>
 <footer><p>CJPTV is an independent news platform. It is not associated with anyone in CJP. It is fully developed and owned by Sambhav Gupta.</p>Headlines and summaries belong to their publishers. News via Currents API.<br><a href="archive.html">Archive</a> · <a href="about.html">About</a> · <a href="contact.html">Contact</a> · <a href="editorial.html">Editorial policy</a></footer>
 <div id="story" hidden></div>
 <nav id="dock" aria-label="Quick links">
@@ -136,8 +137,18 @@ const card=(n,big,k)=>{
   const img=pic(n.image_url)?`<img src="${esc(n.image_url)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/logo.png'">`:big?'<img src="assets/logo.png" alt="">':"";
   return `<article class="${big?"big":""}"><a href="${esc(href)}" data-k="${k}">${img}<div class="t"><h2>${esc(n.title)}</h2><small>${esc(n.source_name)} · ${when(n.time)}</small></div></a></article>`;
 };
-let own=[];
-const showOwn=()=>{$("own").innerHTML=own.map((n,i)=>card(n,false,"o"+i)).join("");$("ownbox").hidden=searching||!own.length||cat!=="top"};
+let own=[],gold=null;
+function showGold(){
+  const box=$("gold");box.hidden=!gold||searching||cat!=="top";
+  if(!gold)return;
+  const price=(k,v)=>`<div>${k}<b>₹${v.toLocaleString("en-IN")}</b></div>`;
+  const date=new Date(gold.time).toLocaleString(T("en-IN","hi-IN"),{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
+  box.innerHTML=`<h3>${T("Gold Rate in India (10 g)","भारत में सोने का भाव (10 ग्राम)")}</h3><div class="gbox"><div class="grow">${price(T("24K","24 कैरेट"),gold.k24)}${price(T("22K","22 कैरेट"),gold.k22)}${price(T("18K","18 कैरेट"),gold.k18)}</div><small>${T("Estimate, without GST and making charges. Jeweller rates may differ.","अनुमानित भाव, GST और मेकिंग चार्ज के बिना। ज्वेलर का भाव अलग हो सकता है।")} ${date} · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></small></div>`;
+}
+async function loadGold(){
+  try{const r=await fetch("/api/gold");if(!r.ok)return;gold=await r.json();showGold()}catch(e){console.warn(e)}
+}
+const showOwn=()=>{showGold();$("own").innerHTML=own.map((n,i)=>card(n,false,"o"+i)).join("");$("ownbox").hidden=searching||!own.length||cat!=="top"};
 function menu(){
   const sx=$("cats").scrollLeft;
   [["dhome","Home","होम"],["dfind","Search","खोजें"]].forEach(([i,a,b])=>$(i).querySelector("span").textContent=T(a,b));
@@ -258,7 +269,7 @@ function getPool(l){
 }
 async function search(){
   const text=$("sq").value.trim().toLowerCase(),words=text.split(/\s+/),l=lang;
-  searching=true;run++;$("ownbox").hidden=true;
+  searching=true;run++;$("ownbox").hidden=true;$("gold").hidden=true;
   $("h2").textContent=T("Search results","खोज के नतीजे");
   if(!text){found=[];$("list").innerHTML=`<p>${T("Type a word to search the news.","खबर खोजने के लिए कोई शब्द लिखें।")}</p>`;getPool(l);return}
   if(!found.length)$("list").innerHTML='<div class="sk"></div>'.repeat(3);
@@ -307,6 +318,7 @@ if(tickRows.length)showTick(+jump.get("a")||0);else loadTick();
 load();loadOwn();setInterval(()=>{if(!document.hidden)loadOwn()},600000);setInterval(()=>{if(!document.hidden)load(true)},600000);setInterval(()=>{if(!document.hidden)loadTick()},600000);
 const q=new URLSearchParams(location.search), shared=q.get("id")?"id="+encodeURIComponent(q.get("id")):q.get("s")?"s="+encodeURIComponent(q.get("s")):"";
 if(shared)fetch(`${API}/share?${shared}&json=1`).then(r=>r.json()).then(n=>open_({...n,id:q.get("id"),share:q.get("s")})).catch(()=>{});
+loadGold();setInterval(loadGold,3600000);
 </script>
 <script type="module">
 import {auth} from "./firebase.js";
